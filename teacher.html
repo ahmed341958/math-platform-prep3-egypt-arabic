@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة الرياضيات — لوحة المعلم</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: #edf4fc; color: #0f172a; padding: 24px 16px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    .card { background:#fff; border-radius:12px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(15,23,42,0.08); border:1px solid #dbe4f0; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
+    th, td { text-align:right; padding:10px; border-bottom:1px solid #e2e8f0; }
+    button { padding:8px 12px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div>
+        <h1 style="margin:0;">لوحة المعلم</h1>
+        <p style="margin:4px 0 0; color:#475569;">تغطية المنهج وسجل نتائج التدريبات والاختبارات المحلية.</p>
+      </div>
+      <a href="index.html" style="color:#2563eb; text-decoration:none; font-weight:600;">بوابة الطالب ←</a>
+    </header>
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0; font-size:18px;">أحدث نتائج الطلاب</h2>
+        <button id="clear-logs-btn">مسح السجل</button>
+      </div>
+      <table>
+        <thead><tr><th>اسم الطالب</th><th>الوضع</th><th>الوحدة</th><th>الدرجة</th><th>التاريخ</th></tr></thead>
+        <tbody id="logs-body"></tbody>
+      </table>
+    </section>
+  </div>
+  <script src="assets/js/auth-sync.js"></script>
+  <script>
+    const tbody = document.getElementById('logs-body');
+    const logs = JSON.parse(localStorage.getItem('mathPlatformScoresAr') || '[]').reverse();
+    tbody.innerHTML = logs.length
+      ? logs.map(r => `<tr><td>${r.studentName || 'طالب'}</td><td>${r.mode === 'practice' ? 'تدريب' : 'اختبار'}</td><td>${r.chapterTitle || r.chapterId}</td><td>${r.score}/${r.total} (${r.pct}%)</td><td>${new Date(r.timestamp).toLocaleString('ar-EG')}</td></tr>`).join('')
+      : '<tr><td colspan="5" style="color:#64748b;">لا توجد محاولات مسجلة بعد.</td></tr>';
+    document.getElementById('clear-logs-btn').addEventListener('click', () => {
+      localStorage.removeItem('mathPlatformScoresAr');
+      location.reload();
+    });
+  </script>
+</body>
+</html>

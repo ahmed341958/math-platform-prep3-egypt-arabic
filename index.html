@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة الرياضيات — الصف الثالث الإعدادي (المنهج المصري)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: #edf4fc; color: #0f172a; padding: 24px 16px; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .card { background: #ffffff; border-radius: 16px; padding: 22px 24px; border: 1px solid #dbe4f0; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06); }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .header { margin-bottom: 18px; }
+    .header h1 { margin: 0 0 6px; font-size: 2rem; font-weight: 800; color: #0f172a; }
+    .header p { margin: 0; color: #475569; font-size: 0.98rem; }
+    .field-label { display: block; font-size: 0.88rem; color: #475569; font-weight: 700; margin-bottom: 6px; }
+    .name-input { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.98rem; margin-bottom: 14px; font-family: inherit; }
+    .selectors { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .sel-group { display: flex; flex-direction: column; }
+    .sel-group.ch { flex: 1; min-width: 260px; }
+    select { padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.95rem; color: #0f172a; font-family: inherit; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .btn { padding: 11px 18px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; border: none; text-decoration: none; display: inline-flex; align-items: center; font-family: inherit; }
+    .btn-practice { background: #0f766e; color: #fff; }
+    .btn-practice:hover { background: #115e59; }
+    .btn-quiz { background: #2563eb; color: #fff; }
+    .btn-quiz:hover { background: #1d4ed8; }
+    .btn-game { background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; font-weight: 600; }
+    .btn-game:hover { background: #f8fafc; }
+    .dash-link { margin-right: auto; font-size: 0.92rem; font-weight: 700; text-decoration: underline; }
+    .lessons-box { font-size: 0.95rem; color: #334155; }
+    .lessons-box h3 { margin: 0 0 8px; font-size: 0.96rem; color: #0f172a; }
+    .lessons-box ul { margin: 0; padding-right: 22px; line-height: 1.75; }
+    .hidden { display: none !important; }
+    .choice { display: block; width: 100%; text-align: right; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 11px 14px; margin: 8px 0; font-size: 0.98rem; cursor: pointer; font-family: inherit; }
+    .choice.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .choice.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .fb { margin-top: 12px; padding: 12px; border-radius: 10px; background: #f1f5f9; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>منصة الرياضيات (الصف الثالث الإعدادي)</h1>
+      <p>المنهج المصري (القسم العربي) — اختر الوحدة، تدرب على 20 سؤالاً، أدِّ الاختبار، أو العب السلم والثعبان.</p>
+    </div>
+
+    <section class="card" id="portalCard">
+      <label class="field-label" for="studentName">اسم الطالب (مطلوب للتدريب والاختبار)</label>
+      <input class="name-input" id="studentName" type="text" placeholder="أدخل اسم الطالب..." />
+
+      <div class="selectors">
+        <div class="sel-group">
+          <label class="field-label" for="gradeSelect">الصف الدراسي</label>
+          <select id="gradeSelect"></select>
+        </div>
+        <div class="sel-group">
+          <label class="field-label" for="courseSelect">المنهج</label>
+          <select id="courseSelect"></select>
+        </div>
+        <div class="sel-group ch">
+          <label class="field-label" for="chapterSelect">الوحدة</label>
+          <select id="chapterSelect"></select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-practice" id="practiceBtn" type="button">تدريب على 20 سؤالاً</button>
+        <button class="btn btn-quiz" id="quizBtn" type="button">اختبار 20 سؤالاً</button>
+        <a class="btn btn-game" id="gameLink" href="#">فتح لعبة السلم والثعبان (1–100)</a>
+        <a class="dash-link" href="teacher.html">لوحة المعلم ←</a>
+      </div>
+
+      <div class="lessons-box">
+        <h3>الدروس في هذه الوحدة:</h3>
+        <ul id="lessonsList"></ul>
+      </div>
+    </section>
+
+    <section class="card hidden" id="runnerCard">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <button class="btn btn-game" id="backBtn" type="button">العودة للبوابة ←</button>
+        <a class="btn btn-quiz" id="vidLink" href="#" target="_blank" rel="noopener">مشاهدة فيديو مساعد</a>
+      </div>
+      <h2 id="runTitle" style="margin:6px 0 4px; color:#0f172a;"></h2>
+      <div id="runMeta" style="font-size:0.9rem; color:#475569; margin-bottom:14px;"></div>
+      <div id="runPrompt" style="font-size:1.15rem; font-weight:700; margin-bottom:12px;"></div>
+      <div id="runChoices"></div>
+      <div id="runFb" class="fb hidden"></div>
+      <div style="margin-top:16px; display:flex; gap:10px;">
+        <button class="btn btn-game" id="hintBtn" type="button">إظهار تلميح</button>
+        <button class="btn btn-quiz" id="nextBtn" type="button">السؤال التالي ←</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    window.EMBEDDED_CURRICULUM={"platformTitle":"منصة الرياضيات (الصف الثالث الإعدادي — مصر)","version":"2.0-prep3-egypt-arabic-edition","grades":[{"grade":"الصف الثالث الإعدادي","label":"الصف الثالث الإعدادي","courses":[{"id":"prep3-egypt-ar","title":"المنهج المصري (القسم العربي)","chapters":[{"id":"prep3ar-unit01-numbers-operations","number":1,"title":"الوحدة الأولى: الأعداد والعمليات عليها","dataFile":"data/questions/prep3-egypt-ar/unit01-numbers-operations.json","questionCount":20,"lessons":[{"code":"1-1","title":"قوى القوى","page":"—"},{"code":"1-2","title":"المعادلات الأسية","page":"—"}]},{"id":"prep3ar-unit02-algebra","number":2,"title":"الوحدة الثانية: الجبر","dataFile":"data/questions/prep3-egypt-ar/unit02-algebra.json","questionCount":20,"lessons":[{"code":"2-1","title":"الدالة التربيعية","page":"—"},{"code":"2-2","title":"مجموعة أصفار الدالة كثيرة الحدود في ح","page":"—"},{"code":"2-3","title":"الدالة الكسرية الجبرية","page":"—"},{"code":"2-4","title":"المجال المشترك وتساوي كسرين جبريين","page":"—"},{"code":"2-5","title":"العمليات على الكسور الجبرية (الجزء الأول: جمع وطرح الكسور الجبرية)","page":"—"},{"code":"2-6","title":"العمليات على الكسور الجبرية (الجزء الثاني: ضرب وقسمة الكسور الجبرية)","page":"—"}]},{"id":"prep3ar-unit03-geometry","number":3,"title":"الوحدة الثالثة: الهندسة","dataFile":"data/questions/prep3-egypt-ar/unit03-geometry.json","questionCount":20,"lessons":[{"code":"3-1","title":"تشابه المضلعات","page":"—"},{"code":"3-2","title":"تشابه المثلثات","page":"—"},{"code":"3-3","title":"التكبير والتصغير (التمدد)","page":"—"},{"code":"3-4","title":"النسب المثلثية للزاوية الحادة","page":"—"},{"code":"3-5","title":"النسب المثلثية لبعض الزوايا الخاصة","page":"—"},{"code":"3-6","title":"العلاقة بين ميلي المستقيمين المتوازيين والمتعامدين","page":"—"},{"code":"3-7","title":"معادلة الخط المستقيم","page":"—"}]},{"id":"prep3ar-unit04-statistics","number":4,"title":"الوحدة الرابعة: الإحصاء","dataFile":"data/questions/prep3-egypt-ar/unit04-statistics.json","questionCount":20,"lessons":[{"code":"4-1","title":"مقاييس التشتت (الجزء الأول: المدى والمدى الربيعي)","page":"—"},{"code":"4-2","title":"مقاييس التشتت (الجزء الثاني: الانحراف المعياري)","page":"—"}]}]}]}]};
+window.EMBEDDED_QUESTION_BANKS={"data/questions/prep3-egypt-ar/unit01-numbers-operations.json":{"chapterId":"prep3ar-unit01-numbers-operations","grade":"الصف الثالث الإعدادي","course":"المنهج المصري (القسم العربي)","title":"الوحدة الأولى: الأعداد والعمليات عليها","lessons":[{"code":"1-1","title":"قوى القوى","page":"—"},{"code":"1-2","title":"المعادلات الأسية","page":"—"}],"dataFile":"data/questions/prep3-egypt-ar/unit01-numbers-operations.json","questions":[{"id":"p3ar-u01-q01","prompt":"أوجد في أبسط صورة: (5^5)^3","choices":["15^5","5^2","5^8","5^15"],"correctIndex":3,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(5^5)^3 = 5^(5 × 3) = 5^15."],"difficulty":"سهل"},{"id":"p3ar-u01-q02","prompt":"أوجد في أبسط صورة: (7^5)^2","choices":["14^5","7^7","7^10","7^3"],"correctIndex":2,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(7^5)^2 = 7^(5 × 2) = 7^10."],"difficulty":"سهل"},{"id":"p3ar-u01-q03","prompt":"أوجد في أبسط صورة: (2^3)^3","choices":["2^0","2^9","2^6","6^3"],"correctIndex":1,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(2^3)^3 = 2^(3 × 3) = 2^9."],"difficulty":"سهل"},{"id":"p3ar-u01-q04","prompt":"أوجد في أبسط صورة: (7^3)^2","choices":["7^1","7^6","7^5","14^3"],"correctIndex":1,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(7^3)^2 = 7^(3 × 2) = 7^6."],"difficulty":"سهل"},{"id":"p3ar-u01-q05","prompt":"أوجد في أبسط صورة: (3^5)^3","choices":["9^5","3^15","3^8","3^2"],"correctIndex":1,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(3^5)^3 = 3^(5 × 3) = 3^15."],"difficulty":"سهل"},{"id":"p3ar-u01-q06","prompt":"أوجد في أبسط صورة: (5^5)^3","choices":["5^2","15^5","5^15","5^8"],"correctIndex":2,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(5^5)^3 = 5^(5 × 3) = 5^15."],"difficulty":"سهل"},{"id":"p3ar-u01-q07","prompt":"أوجد في أبسط صورة: (7^3)^4","choices":["7^1","28^3","7^12","7^7"],"correctIndex":2,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(7^3)^4 = 7^(3 × 4) = 7^12."],"difficulty":"سهل"},{"id":"p3ar-u01-q08","prompt":"حل المعادلة الأسية: 3^س = 9","choices":["5","1","2","3"],"correctIndex":2,"hint":"اكتب العدد 9 على صورة قوة للأساس 3.","solutionSteps":["3^س = 3^2، إذن س = 2."],"difficulty":"متوسط"},{"id":"p3ar-u01-q09","prompt":"حل المعادلة الأسية: 2^س = 8","choices":["5","2","3","4"],"correctIndex":2,"hint":"اكتب العدد 8 على صورة قوة للأساس 2.","solutionSteps":["2^س = 2^3، إذن س = 3."],"difficulty":"متوسط"},{"id":"p3ar-u01-q10","prompt":"حل المعادلة الأسية: 2^س = 8","choices":["4","2","5","3"],"correctIndex":3,"hint":"اكتب العدد 8 على صورة قوة للأساس 2.","solutionSteps":["2^س = 2^3، إذن س = 3."],"difficulty":"متوسط"},{"id":"p3ar-u01-q11","prompt":"حل المعادلة الأسية: 2^س = 32","choices":["5","6","4","16"],"correctIndex":0,"hint":"اكتب العدد 32 على صورة قوة للأساس 2.","solutionSteps":["2^س = 2^5، إذن س = 5."],"difficulty":"متوسط"},{"id":"p3ar-u01-q12","prompt":"حل المعادلة الأسية: 5^س = 3125","choices":["4","6","625","5"],"correctIndex":3,"hint":"اكتب العدد 3125 على صورة قوة للأساس 5.","solutionSteps":["5^س = 5^5، إذن س = 5."],"difficulty":"متوسط"},{"id":"p3ar-u01-q13","prompt":"حل المعادلة الأسية: 3^س = 81","choices":["4","27","3","5"],"correctIndex":0,"hint":"اكتب العدد 81 على صورة قوة للأساس 3.","solutionSteps":["3^س = 3^4، إذن س = 4."],"difficulty":"متوسط"},{"id":"p3ar-u01-q14","prompt":"حل المعادلة الأسية: 5^س = 3125","choices":["4","6","5","625"],"correctIndex":2,"hint":"اكتب العدد 3125 على صورة قوة للأساس 5.","solutionSteps":["5^س = 5^5، إذن س = 5."],"difficulty":"متوسط"},{"id":"p3ar-u01-q15","prompt":"إذا كان 3^(س + 2) = 81، فأوجد قيمة س:","choices":["2","4","1","3"],"correctIndex":0,"hint":"اكتب 81 كقوة للأساس 3 ثم ساوي الأسين.","solutionSteps":["3^(س+2) = 3^4 ← س + 2 = 4 ← س = 2."],"difficulty":"متقدم"},{"id":"p3ar-u01-q16","prompt":"إذا كان 3^(س + 3) = 729، فأوجد قيمة س:","choices":["6","4","3","2"],"correctIndex":2,"hint":"اكتب 729 كقوة للأساس 3 ثم ساوي الأسين.","solutionSteps":["3^(س+3) = 3^6 ← س + 3 = 6 ← س = 3."],"difficulty":"متقدم"},{"id":"p3ar-u01-q17","prompt":"إذا كان 3^(س + 2) = 243، فأوجد قيمة س:","choices":["3","5","4","2"],"correctIndex":0,"hint":"اكتب 243 كقوة للأساس 3 ثم ساوي الأسين.","solutionSteps":["3^(س+2) = 3^5 ← س + 2 = 5 ← س = 3."],"difficulty":"متقدم"},{"id":"p3ar-u01-q18","prompt":"إذا كان 3^(س + 3) = 243، فأوجد قيمة س:","choices":["2","1","5","3"],"correctIndex":0,"hint":"اكتب 243 كقوة للأساس 3 ثم ساوي الأسين.","solutionSteps":["3^(س+3) = 3^5 ← س + 3 = 5 ← س = 2."],"difficulty":"متقدم"},{"id":"p3ar-u01-q19","prompt":"إذا كان 3^(س + 3) = 729، فأوجد قيمة س:","choices":["3","6","4","2"],"correctIndex":0,"hint":"اكتب 729 كقوة للأساس 3 ثم ساوي الأسين.","solutionSteps":["3^(س+3) = 3^6 ← س + 3 = 6 ← س = 3."],"difficulty":"متقدم"},{"id":"p3ar-u01-q20","prompt":"إذا كان 3^(س + 1) = 27، فأوجد قيمة س:","choices":["1","3","5","2"],"correctIndex":3,"hint":"اكتب 27 كقوة للأساس 3 ثم ساوي الأسين.","solutionSteps":["3^(س+1) = 3^3 ← س + 1 = 3 ← س = 2."],"difficulty":"متقدم"}]},"data/questions/prep3-egypt-ar/unit02-algebra.json":{"chapterId":"prep3ar-unit02-algebra","grade":"الصف الثالث الإعدادي","course":"المنهج المصري (القسم العربي)","title":"الوحدة الثانية: الجبر","lessons":[{"code":"2-1","title":"الدالة التربيعية","page":"—"},{"code":"2-2","title":"مجموعة أصفار الدالة كثيرة الحدود في ح","page":"—"},{"code":"2-3","title":"الدالة الكسرية الجبرية","page":"—"},{"code":"2-4","title":"المجال المشترك وتساوي كسرين جبريين","page":"—"},{"code":"2-5","title":"العمليات على الكسور الجبرية (الجزء الأول: جمع وطرح الكسور الجبرية)","page":"—"},{"code":"2-6","title":"العمليات على الكسور الجبرية (الجزء الثاني: ضرب وقسمة الكسور الجبرية)","page":"—"}],"dataFile":"data/questions/prep3-egypt-ar/unit02-algebra.json","questions":[{"id":"p3ar-u02-q01","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 4 في ح:","choices":["{2، -2}","{4، -4}","{2}","{-2}"],"correctIndex":0,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 4 = 0 ← س² = 4 ← س = ±2."],"difficulty":"سهل"},{"id":"p3ar-u02-q02","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 9 في ح:","choices":["{9، -9}","{3، -3}","{-3}","{3}"],"correctIndex":1,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 9 = 0 ← س² = 9 ← س = ±3."],"difficulty":"سهل"},{"id":"p3ar-u02-q03","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 25 في ح:","choices":["{5، -5}","{5}","{-5}","{25، -25}"],"correctIndex":0,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 25 = 0 ← س² = 25 ← س = ±5."],"difficulty":"سهل"},{"id":"p3ar-u02-q04","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 16 في ح:","choices":["{16، -16}","{4، -4}","{4}","{-4}"],"correctIndex":1,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 16 = 0 ← س² = 16 ← س = ±4."],"difficulty":"سهل"},{"id":"p3ar-u02-q05","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 16 في ح:","choices":["{16، -16}","{4}","{-4}","{4، -4}"],"correctIndex":3,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 16 = 0 ← س² = 16 ← س = ±4."],"difficulty":"سهل"},{"id":"p3ar-u02-q06","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 64 في ح:","choices":["{8}","{-8}","{64، -64}","{8، -8}"],"correctIndex":3,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 64 = 0 ← س² = 64 ← س = ±8."],"difficulty":"سهل"},{"id":"p3ar-u02-q07","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 16 في ح:","choices":["{4، -4}","{-4}","{16، -16}","{4}"],"correctIndex":0,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 16 = 0 ← س² = 16 ← س = ±4."],"difficulty":"سهل"},{"id":"p3ar-u02-q08","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 3) / (س - 1)؟","choices":["ح - {1}","ح","ح - {-3}","ح - {3، 1}"],"correctIndex":0,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 1 = 0 ← س = 1، إذن المجال = ح - {1}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q09","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 2) / (س - 6)؟","choices":["ح - {6}","ح - {2، 6}","ح","ح - {-2}"],"correctIndex":0,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 6 = 0 ← س = 6، إذن المجال = ح - {6}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q10","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 6) / (س - 2)؟","choices":["ح - {-6}","ح - {2}","ح - {6، 2}","ح"],"correctIndex":1,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 2 = 0 ← س = 2، إذن المجال = ح - {2}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q11","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 5) / (س - 2)؟","choices":["ح - {-5}","ح - {2}","ح - {5، 2}","ح"],"correctIndex":1,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 2 = 0 ← س = 2، إذن المجال = ح - {2}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q12","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 3) / (س - 2)؟","choices":["ح - {3، 2}","ح","ح - {-3}","ح - {2}"],"correctIndex":3,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 2 = 0 ← س = 2، إذن المجال = ح - {2}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q13","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 6) / (س - 5)؟","choices":["ح","ح - {5}","ح - {6، 5}","ح - {-6}"],"correctIndex":1,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 5 = 0 ← س = 5، إذن المجال = ح - {5}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q14","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 3) / (س - 2)؟","choices":["ح - {-3}","ح - {2}","ح","ح - {3، 2}"],"correctIndex":1,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 2 = 0 ← س = 2، إذن المجال = ح - {2}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q15","prompt":"أوجد ناتج الجمع في أبسط صورة: 4/(س+1) + 4/(س+1)","choices":["16/(س+1)","8/(2س+2)","8/(س+1)","8/(س+1)²"],"correctIndex":2,"hint":"المقامات متشابهة، اجمع البسطين واترك المقام كما هو.","solutionSteps":["(4 + 4) / (س + 1) = 8/(س+1)."],"difficulty":"متقدم"},{"id":"p3ar-u02-q16","prompt":"أوجد ناتج الجمع في أبسط صورة: 3/(س+1) + 4/(س+1)","choices":["12/(س+1)","7/(2س+2)","7/(س+1)²","7/(س+1)"],"correctIndex":3,"hint":"المقامات متشابهة، اجمع البسطين واترك المقام كما هو.","solutionSteps":["(3 + 4) / (س + 1) = 7/(س+1)."],"difficulty":"متقدم"},{"id":"p3ar-u02-q17","prompt":"أوجد ناتج الجمع في أبسط صورة: 3/(س+1) + 4/(س+1)","choices":["7/(س+1)²","7/(2س+2)","12/(س+1)","7/(س+1)"],"correctIndex":3,"hint":"المقامات متشابهة، اجمع البسطين واترك المقام كما هو.","solutionSteps":["(3 + 4) / (س + 1) = 7/(س+1)."],"difficulty":"متقدم"},{"id":"p3ar-u02-q18","prompt":"أوجد ناتج الجمع في أبسط صورة: 3/(س+1) + 3/(س+1)","choices":["9/(س+1)","6/(س+1)²","6/(س+1)","6/(2س+2)"],"correctIndex":2,"hint":"المقامات متشابهة، اجمع البسطين واترك المقام كما هو.","solutionSteps":["(3 + 3) / (س + 1) = 6/(س+1)."],"difficulty":"متقدم"},{"id":"p3ar-u02-q19","prompt":"أوجد ناتج الجمع في أبسط صورة: 2/(س+1) + 3/(س+1)","choices":["5/(س+1)²","5/(2س+2)","5/(س+1)","6/(س+1)"],"correctIndex":2,"hint":"المقامات متشابهة، اجمع البسطين واترك المقام كما هو.","solutionSteps":["(2 + 3) / (س + 1) = 5/(س+1)."],"difficulty":"متقدم"},{"id":"p3ar-u02-q20","prompt":"أوجد ناتج الجمع في أبسط صورة: 4/(س+1) + 1/(س+1)","choices":["5/(2س+2)","5/(س+1)","5/(س+1)²","4/(س+1)"],"correctIndex":1,"hint":"المقامات متشابهة، اجمع البسطين واترك المقام كما هو.","solutionSteps":["(4 + 1) / (س + 1) = 5/(س+1)."],"difficulty":"متقدم"}]},"data/questions/prep3-egypt-ar/unit03-geometry.json":{"chapterId":"prep3ar-unit03-geometry","grade":"الصف الثالث الإعدادي","course":"المنهج المصري (القسم العربي)","title":"الوحدة الثالثة: الهندسة","lessons":[{"code":"3-1","title":"تشابه المضلعات","page":"—"},{"code":"3-2","title":"تشابه المثلثات","page":"—"},{"code":"3-3","title":"التكبير والتصغير (التمدد)","page":"—"},{"code":"3-4","title":"النسب المثلثية للزاوية الحادة","page":"—"},{"code":"3-5","title":"النسب المثلثية لبعض الزوايا الخاصة","page":"—"},{"code":"3-6","title":"العلاقة بين ميلي المستقيمين المتوازيين والمتعامدين","page":"—"},{"code":"3-7","title":"معادلة الخط المستقيم","page":"—"}],"dataFile":"data/questions/prep3-egypt-ar/unit03-geometry.json","questions":[{"id":"p3ar-u03-q01","prompt":"أوجد القيمة الدقيقة للمقدار: جتا 60°","choices":["√3","1","√3/2","1/2"],"correctIndex":3,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["جتا 60° = 1/2."],"difficulty":"سهل"},{"id":"p3ar-u03-q02","prompt":"أوجد القيمة الدقيقة للمقدار: ظا 45°","choices":["1","1/2","√3","√2/2"],"correctIndex":0,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["ظا 45° = 1."],"difficulty":"سهل"},{"id":"p3ar-u03-q03","prompt":"أوجد القيمة الدقيقة للمقدار: جا 30°","choices":["√2/2","1","√3/2","1/2"],"correctIndex":3,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["جا 30° = 1/2."],"difficulty":"سهل"},{"id":"p3ar-u03-q04","prompt":"أوجد القيمة الدقيقة للمقدار: ظا 45°","choices":["1","√2/2","√3","1/2"],"correctIndex":0,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["ظا 45° = 1."],"difficulty":"سهل"},{"id":"p3ar-u03-q05","prompt":"أوجد القيمة الدقيقة للمقدار: جتا 60°","choices":["1/2","1","√3","√3/2"],"correctIndex":0,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["جتا 60° = 1/2."],"difficulty":"سهل"},{"id":"p3ar-u03-q06","prompt":"أوجد القيمة الدقيقة للمقدار: جتا 60°","choices":["√3","√3/2","1","1/2"],"correctIndex":3,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["جتا 60° = 1/2."],"difficulty":"سهل"},{"id":"p3ar-u03-q07","prompt":"أوجد القيمة الدقيقة للمقدار: ظا 45°","choices":["√2/2","√3","1","1/2"],"correctIndex":2,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["ظا 45° = 1."],"difficulty":"سهل"},{"id":"p3ar-u03-q08","prompt":"مستقيم ميله -2، ما ميل المستقيم العمودي عليه؟","choices":["-2","1/2","2","1/-2"],"correctIndex":1,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (-2) = 1/2."],"difficulty":"متوسط"},{"id":"p3ar-u03-q09","prompt":"مستقيم ميله 4، ما ميل المستقيم العمودي عليه؟","choices":["4","-1/4","1/4","-4"],"correctIndex":1,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (4) = -1/4."],"difficulty":"متوسط"},{"id":"p3ar-u03-q10","prompt":"مستقيم ميله 2، ما ميل المستقيم العمودي عليه؟","choices":["1/2","-1/2","-2","2"],"correctIndex":1,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (2) = -1/2."],"difficulty":"متوسط"},{"id":"p3ar-u03-q11","prompt":"مستقيم ميله 2، ما ميل المستقيم العمودي عليه؟","choices":["-1/2","-2","2","1/2"],"correctIndex":0,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (2) = -1/2."],"difficulty":"متوسط"},{"id":"p3ar-u03-q12","prompt":"مستقيم ميله -3، ما ميل المستقيم العمودي عليه؟","choices":["-3","1/-3","3","1/3"],"correctIndex":3,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (-3) = 1/3."],"difficulty":"متوسط"},{"id":"p3ar-u03-q13","prompt":"مستقيم ميله 2، ما ميل المستقيم العمودي عليه؟","choices":["-1/2","2","1/2","-2"],"correctIndex":0,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (2) = -1/2."],"difficulty":"متوسط"},{"id":"p3ar-u03-q14","prompt":"مستقيم ميله -3، ما ميل المستقيم العمودي عليه؟","choices":["-3","1/3","3","1/-3"],"correctIndex":1,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (-3) = 1/3."],"difficulty":"متوسط"},{"id":"p3ar-u03-q15","prompt":"ما معادلة الخط المستقيم الذي ميله 6 والجزء المقطوع من محور الصادات -5؟","choices":["س = 6ص - 5","ص = -5س + 6","ص = 6س - 5","ص = -6س - 5"],"correctIndex":2,"hint":"استخدم الصيغة ص = م س + جـ.","solutionSteps":["بالتعويض عن م = 6 وجـ = -5: ص = 6س - 5."],"difficulty":"متقدم"},{"id":"p3ar-u03-q16","prompt":"ما معادلة الخط المستقيم الذي ميله 2 والجزء المقطوع من محور الصادات -1؟","choices":["ص = -2س - 1","ص = -1س + 2","س = 2ص - 1","ص = 2س - 1"],"correctIndex":3,"hint":"استخدم الصيغة ص = م س + جـ.","solutionSteps":["بالتعويض عن م = 2 وجـ = -1: ص = 2س - 1."],"difficulty":"متقدم"},{"id":"p3ar-u03-q17","prompt":"ما معادلة الخط المستقيم الذي ميله 3 والجزء المقطوع من محور الصادات -5؟","choices":["ص = -5س + 3","ص = 3س - 5","ص = -3س - 5","س = 3ص - 5"],"correctIndex":1,"hint":"استخدم الصيغة ص = م س + جـ.","solutionSteps":["بالتعويض عن م = 3 وجـ = -5: ص = 3س - 5."],"difficulty":"متقدم"},{"id":"p3ar-u03-q18","prompt":"ما معادلة الخط المستقيم الذي ميله 6 والجزء المقطوع من محور الصادات 7؟","choices":["ص = 7س + 6","س = 6ص + 7","ص = -6س + 7","ص = 6س + 7"],"correctIndex":3,"hint":"استخدم الصيغة ص = م س + جـ.","solutionSteps":["بالتعويض عن م = 6 وجـ = 7: ص = 6س + 7."],"difficulty":"متقدم"},{"id":"p3ar-u03-q19","prompt":"ما معادلة الخط المستقيم الذي ميله 3 والجزء المقطوع من محور الصادات 5؟","choices":["ص = -3س + 5","س = 3ص + 5","ص = 5س + 3","ص = 3س + 5"],"correctIndex":3,"hint":"استخدم الصيغة ص = م س + جـ.","solutionSteps":["بالتعويض عن م = 3 وجـ = 5: ص = 3س + 5."],"difficulty":"متقدم"},{"id":"p3ar-u03-q20","prompt":"ما معادلة الخط المستقيم الذي ميله 5 والجزء المقطوع من محور الصادات 2؟","choices":["س = 5ص + 2","ص = 2س + 5","ص = 5س + 2","ص = -5س + 2"],"correctIndex":2,"hint":"استخدم الصيغة ص = م س + جـ.","solutionSteps":["بالتعويض عن م = 5 وجـ = 2: ص = 5س + 2."],"difficulty":"متقدم"}]},"data/questions/prep3-egypt-ar/unit04-statistics.json":{"chapterId":"prep3ar-unit04-statistics","grade":"الصف الثالث الإعدادي","course":"المنهج المصري (القسم العربي)","title":"الوحدة الرابعة: الإحصاء","lessons":[{"code":"4-1","title":"مقاييس التشتت (الجزء الأول: المدى والمدى الربيعي)","page":"—"},{"code":"4-2","title":"مقاييس التشتت (الجزء الثاني: الانحراف المعياري)","page":"—"}],"dataFile":"data/questions/prep3-egypt-ar/unit04-statistics.json","questions":[{"id":"p3ar-u04-q01","prompt":"أوجد المدى لمجموعة القيم: 5 ، 5 ، 9 ، 10 ، 21","choices":["5","9","21","16"],"correctIndex":3,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 21 - 5 = 16."],"difficulty":"سهل"},{"id":"p3ar-u04-q02","prompt":"أوجد المدى لمجموعة القيم: 5 ، 7 ، 16 ، 22 ، 23","choices":["23","16","5","18"],"correctIndex":3,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 23 - 5 = 18."],"difficulty":"سهل"},{"id":"p3ar-u04-q03","prompt":"أوجد المدى لمجموعة القيم: 7 ، 7 ، 11 ، 11 ، 19","choices":["11","12","7","19"],"correctIndex":1,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 19 - 7 = 12."],"difficulty":"سهل"},{"id":"p3ar-u04-q04","prompt":"أوجد المدى لمجموعة القيم: 6 ، 11 ، 13 ، 17 ، 21","choices":["13","21","15","6"],"correctIndex":2,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 21 - 6 = 15."],"difficulty":"سهل"},{"id":"p3ar-u04-q05","prompt":"أوجد المدى لمجموعة القيم: 8 ، 8 ، 8 ، 18 ، 24","choices":["16","5","8","24"],"correctIndex":0,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 24 - 8 = 16."],"difficulty":"سهل"},{"id":"p3ar-u04-q06","prompt":"أوجد المدى لمجموعة القيم: 8 ، 13 ، 20 ، 22 ، 22","choices":["8","20","14","22"],"correctIndex":2,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 22 - 8 = 14."],"difficulty":"سهل"},{"id":"p3ar-u04-q07","prompt":"أوجد المدى لمجموعة القيم: 8 ، 8 ، 10 ، 11 ، 19","choices":["19","8","11","10"],"correctIndex":2,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 19 - 8 = 11."],"difficulty":"سهل"},{"id":"p3ar-u04-q08","prompt":"إذا كان الربيع الأدنى Q₁ = 17 والربيع الأعلى Q₃ = 22، فأوجد المدى الربيعي:","choices":["17","5","22","39"],"correctIndex":1,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 22 - 17 = 5."],"difficulty":"متوسط"},{"id":"p3ar-u04-q09","prompt":"إذا كان الربيع الأدنى Q₁ = 8 والربيع الأعلى Q₃ = 13، فأوجد المدى الربيعي:","choices":["5","8","21","13"],"correctIndex":0,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 13 - 8 = 5."],"difficulty":"متوسط"},{"id":"p3ar-u04-q10","prompt":"إذا كان الربيع الأدنى Q₁ = 15 والربيع الأعلى Q₃ = 27، فأوجد المدى الربيعي:","choices":["15","27","42","12"],"correctIndex":3,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 27 - 15 = 12."],"difficulty":"متوسط"},{"id":"p3ar-u04-q11","prompt":"إذا كان الربيع الأدنى Q₁ = 8 والربيع الأعلى Q₃ = 15، فأوجد المدى الربيعي:","choices":["7","15","23","8"],"correctIndex":0,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 15 - 8 = 7."],"difficulty":"متوسط"},{"id":"p3ar-u04-q12","prompt":"إذا كان الربيع الأدنى Q₁ = 15 والربيع الأعلى Q₃ = 20، فأوجد المدى الربيعي:","choices":["20","15","35","5"],"correctIndex":3,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 20 - 15 = 5."],"difficulty":"متوسط"},{"id":"p3ar-u04-q13","prompt":"إذا كان الربيع الأدنى Q₁ = 9 والربيع الأعلى Q₃ = 18، فأوجد المدى الربيعي:","choices":["18","5","9","27"],"correctIndex":2,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 18 - 9 = 9."],"difficulty":"متوسط"},{"id":"p3ar-u04-q14","prompt":"إذا كان الربيع الأدنى Q₁ = 11 والربيع الأعلى Q₃ = 21، فأوجد المدى الربيعي:","choices":["11","21","32","10"],"correctIndex":3,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 21 - 11 = 10."],"difficulty":"متوسط"},{"id":"p3ar-u04-q15","prompt":"احسب الانحراف المعياري σ لمجموعة القيم: 3 ، 5 ، 7","choices":["1.63","2.63","5.0","2.67"],"correctIndex":0,"hint":"الانحراف المعياري σ = √(مجموع (س - س̄)² / ن).","solutionSteps":["الوسط الحسابي = 5.0، التباين = 2.67، إذن σ = √2.67 ≈ 1.63."],"difficulty":"متقدم"},{"id":"p3ar-u04-q16","prompt":"احسب الانحراف المعياري σ لمجموعة القيم: 2 ، 4 ، 6","choices":["4.0","2.63","1.63","2.67"],"correctIndex":2,"hint":"الانحراف المعياري σ = √(مجموع (س - س̄)² / ن).","solutionSteps":["الوسط الحسابي = 4.0، التباين = 2.67، إذن σ = √2.67 ≈ 1.63."],"difficulty":"متقدم"},{"id":"p3ar-u04-q17","prompt":"احسب الانحراف المعياري σ لمجموعة القيم: 3 ، 5 ، 7","choices":["2.63","5.0","2.67","1.63"],"correctIndex":3,"hint":"الانحراف المعياري σ = √(مجموع (س - س̄)² / ن).","solutionSteps":["الوسط الحسابي = 5.0، التباين = 2.67، إذن σ = √2.67 ≈ 1.63."],"difficulty":"متقدم"},{"id":"p3ar-u04-q18","prompt":"احسب الانحراف المعياري σ لمجموعة القيم: 2 ، 4 ، 6","choices":["1.63","2.63","4.0","2.67"],"correctIndex":0,"hint":"الانحراف المعياري σ = √(مجموع (س - س̄)² / ن).","solutionSteps":["الوسط الحسابي = 4.0، التباين = 2.67، إذن σ = √2.67 ≈ 1.63."],"difficulty":"متقدم"},{"id":"p3ar-u04-q19","prompt":"احسب الانحراف المعياري σ لمجموعة القيم: 3 ، 5 ، 7","choices":["2.67","5.0","2.63","1.63"],"correctIndex":3,"hint":"الانحراف المعياري σ = √(مجموع (س - س̄)² / ن).","solutionSteps":["الوسط الحسابي = 5.0، التباين = 2.67، إذن σ = √2.67 ≈ 1.63."],"difficulty":"متقدم"},{"id":"p3ar-u04-q20","prompt":"احسب الانحراف المعياري σ لمجموعة القيم: 2 ، 4 ، 6","choices":["4.0","2.63","2.67","1.63"],"correctIndex":3,"hint":"الانحراف المعياري σ = √(مجموع (س - س̄)² / ن).","solutionSteps":["الوسط الحسابي = 4.0، التباين = 2.67، إذن σ = √2.67 ≈ 1.63."],"difficulty":"متقدم"}]}};
+window.MATH_PLATFORM_DATA={curriculum:window.EMBEDDED_CURRICULUM,questions:window.EMBEDDED_QUESTION_BANKS};
+
+    window.CHAPTER_VIDEOS = {"data/questions/prep3-egypt-ar/unit01-numbers-operations.json": [{"title": "شرح الأسس والقوى (فيديو مساعد)", "url": "https://www.youtube.com/watch?v=ZJDb7E6aCrA"}], "data/questions/prep3-egypt-ar/unit02-algebra.json": [{"title": "شرح الدوال والكسور الجبرية (فيديو مساعد)", "url": "https://www.youtube.com/watch?v=7Uos1ED3KHI"}], "data/questions/prep3-egypt-ar/unit03-geometry.json": [{"title": "شرح النسب المثلثية (فيديو مساعد)", "url": "https://www.youtube.com/watch?v=PUB0TaZ7bhA"}], "data/questions/prep3-egypt-ar/unit04-statistics.json": [{"title": "شرح الانحراف المعياري ومقاييس التشتت (فيديو مساعد)", "url": "https://www.youtube.com/watch?v=MRqtXL2WX2M"}]};
+    window.AuthSync = {
+      recordScore(entry) {
+        const logs = JSON.parse(localStorage.getItem('mathPlatformScoresAr') || '[]');
+        logs.push({ ...entry, timestamp: new Date().toISOString() });
+        localStorage.setItem('mathPlatformScoresAr', JSON.stringify(logs));
+      }
+    };
+  </script>
+  <script>
+    const grades = window.EMBEDDED_CURRICULUM.grades;
+    const nameInput = document.getElementById('studentName');
+    const gradeSel = document.getElementById('gradeSelect');
+    const courseSel = document.getElementById('courseSelect');
+    const chSel = document.getElementById('chapterSelect');
+    const lessonsList = document.getElementById('lessonsList');
+    const gameLink = document.getElementById('gameLink');
+
+    let mode = 'practice', curCh = null, curQs = [], qi = 0, answered = false, score = 0;
+
+    function fillGrades() {
+      gradeSel.innerHTML = grades.map((g, i) => `<option value="${i}">${g.label}</option>`).join('');
+      fillCourses();
+    }
+    function fillCourses() {
+      const g = grades[Number(gradeSel.value)];
+      courseSel.innerHTML = g.courses.map((c, i) => `<option value="${i}">${c.title}</option>`).join('');
+      fillChapters();
+    }
+    function fillChapters() {
+      const g = grades[Number(gradeSel.value)];
+      const c = g.courses[Number(courseSel.value)];
+      chSel.innerHTML = c.chapters.map((ch, i) => `<option value="${i}">${ch.title}</option>`).join('');
+      renderChapterDetails();
+    }
+    function renderChapterDetails() {
+      const g = grades[Number(gradeSel.value)];
+      const c = g.courses[Number(courseSel.value)];
+      const ch = c.chapters[Number(chSel.value)];
+      lessonsList.innerHTML = ch.lessons.map(l => `<li><strong>${l.code}</strong> ${l.title}</li>`).join('');
+      gameLink.href = `games/chutes-and-ladders.html?grade=${encodeURIComponent(g.grade)}&course=${c.id}&chapter=${ch.id}`;
+    }
+
+    function startSession(selectedMode) {
+      const sName = nameInput.value.trim();
+      if (!sName) {
+        alert('من فضلك أدخل اسم الطالب قبل بدء التدريب أو الاختبار.');
+        nameInput.focus();
+        return;
+      }
+      mode = selectedMode;
+      const g = grades[Number(gradeSel.value)];
+      const c = g.courses[Number(courseSel.value)];
+      curCh = c.chapters[Number(chSel.value)];
+      curQs = window.EMBEDDED_QUESTION_BANKS[curCh.dataFile].questions;
+      qi = 0; score = 0;
+      document.getElementById('runTitle').textContent = `${mode === 'practice' ? 'تدريب' : 'اختبار'}: ${curCh.title}`;
+      const vids = (window.CHAPTER_VIDEOS && window.CHAPTER_VIDEOS[curCh.dataFile]) || [];
+      const vl = document.getElementById('vidLink');
+      if (vids.length) { vl.href = vids[0].url; vl.style.display = 'inline-flex'; } else { vl.style.display = 'none'; }
+      document.getElementById('portalCard').classList.add('hidden');
+      document.getElementById('runnerCard').classList.remove('hidden');
+      renderQ();
+    }
+
+    function renderQ() {
+      answered = false;
+      const q = curQs[qi];
+      document.getElementById('runMeta').textContent = `${nameInput.value.trim()} · سؤال ${qi + 1} من ${curQs.length} · المستوى: ${q.difficulty}`;
+      document.getElementById('runPrompt').textContent = q.prompt;
+      const fb = document.getElementById('runFb'); fb.classList.add('hidden'); fb.innerHTML = '';
+      document.getElementById('runChoices').innerHTML = q.choices.map((ch, idx) =>
+        `<button class="choice" onclick="pick(${idx}, this)">${ch}</button>`
+      ).join('');
+      document.getElementById('hintBtn').style.display = mode === 'practice' ? 'inline-flex' : 'none';
+    }
+
+    window.pick = function(idx, btn) {
+      if (answered) return;
+      answered = true;
+      const q = curQs[qi];
+      const btns = document.querySelectorAll('.choice');
+      const fb = document.getElementById('runFb');
+      if (idx === q.correctIndex) {
+        score++; btn.classList.add('correct');
+        fb.innerHTML = mode === 'practice' ? `<strong>إجابة صحيحة!</strong> ${q.solutionSteps.join(' ')}` : '<strong>تم تسجيل إجابتك!</strong>';
+      } else {
+        btn.classList.add('wrong');
+        if (mode === 'practice') {
+          btns[q.correctIndex].classList.add('correct');
+          fb.innerHTML = `<strong>حاول مرة أخرى.</strong> ${q.solutionSteps.join(' ')}`;
+        } else {
+          fb.innerHTML = '<strong>تم تسجيل إجابتك.</strong> اضغط السؤال التالي للمتابعة.';
+        }
+      }
+      fb.classList.remove('hidden');
+    };
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      const fb = document.getElementById('runFb');
+      fb.innerHTML = `<strong>تلميح:</strong> ${curQs[qi].hint}`;
+      fb.classList.remove('hidden');
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (qi < curQs.length - 1) {
+        qi++; renderQ();
+      } else {
+        const pct = Math.round((score / curQs.length) * 100);
+        window.AuthSync.recordScore({
+          studentName: nameInput.value.trim(), mode, chapterTitle: curCh.title,
+          score, total: curQs.length, pct
+        });
+        alert(`انتهيت! الدرجة: ${score} / ${curQs.length} (${pct}%). تم التسجيل في لوحة المعلم.`);
+        document.getElementById('runnerCard').classList.add('hidden');
+        document.getElementById('portalCard').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      document.getElementById('runnerCard').classList.add('hidden');
+      document.getElementById('portalCard').classList.remove('hidden');
+    });
+
+    gradeSel.addEventListener('change', fillCourses);
+    courseSel.addEventListener('change', fillChapters);
+    chSel.addEventListener('change', renderChapterDetails);
+    document.getElementById('practiceBtn').addEventListener('click', () => startSession('practice'));
+    document.getElementById('quizBtn').addEventListener('click', () => startSession('quiz'));
+
+    fillGrades();
+  </script>
+</body>
+</html>

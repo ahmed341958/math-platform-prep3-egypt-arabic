@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>السلم والثعبان — نسخة الرياضيات للصف الثالث الإعدادي</title>
+  <style>
+    :root {
+      --bg-1: #eef6ff; --bg-2: #dbeafe; --card: #ffffff; --ink: #0f172a;
+      --muted: #475569; --border: #cbd5e1; --primary: #2563eb; --primary-dark: #1d4ed8;
+      --success: #16a34a; --danger: #dc2626; --gold: #f59e0b; --die-size: 110px; --die-half: 55px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; color: var(--ink); background: linear-gradient(180deg, var(--bg-1), var(--bg-2)); padding: 16px; }
+    .app { max-width: 1260px; margin: 0 auto; }
+    header.topbar { background: var(--card); border: 2px solid #e2e8f0; border-radius: 18px; padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 8px 24px rgba(15,23,42,0.06); margin-bottom: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; font-weight: 900; font-size: 1.2rem; display: grid; place-items: center; }
+    .brand h1 { margin: 0; font-size: 1.25rem; }
+    .brand p { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn { border: 1.5px solid var(--border); background: #f8fafc; color: var(--ink); border-radius: 12px; padding: 8px 13px; font-size: 0.88rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; font-family: inherit; }
+    .btn-primary { border: none; color: #fff; background: linear-gradient(180deg, #3b82f6, var(--primary-dark)); box-shadow: 0 4px 0 #1e3a8a; }
+    .setup-panel { max-width: 560px; margin: 28px auto; background: var(--card); border: 2px solid #e2e8f0; border-radius: 24px; padding: 26px; box-shadow: 0 18px 40px rgba(15,23,42,0.09); }
+    .setup-panel h2 { margin: 0 0 6px; font-size: 1.4rem; }
+    .setup-panel p { margin: 0 0 18px; color: var(--muted); font-size: 0.94rem; }
+    .field-group { margin-bottom: 16px; }
+    .field-group label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
+    .count-pills { display: flex; gap: 8px; }
+    .pill { flex: 1; padding: 10px; border-radius: 12px; border: 2px solid var(--border); background: #f8fafc; font-weight: 800; cursor: pointer; text-align: center; font-family: inherit; }
+    .pill.active { border-color: var(--primary); background: #eff6ff; color: var(--primary-dark); }
+    .player-inputs { display: grid; gap: 10px; }
+    .player-input-row { display: flex; align-items: center; gap: 10px; }
+    .color-dot { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #94a3b8; }
+    .player-input-row input { flex: 1; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); font-size: 0.95rem; font-family: inherit; }
+    .rule-toggle { display: flex; align-items: center; gap: 10px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .arena { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.75fr); gap: 16px; align-items: start; }
+    @media (max-width: 960px) { .arena { grid-template-columns: 1fr; } }
+    .board-card { background: var(--card); border: 2px solid #e2e8f0; border-radius: 22px; padding: 14px; box-shadow: 0 14px 30px rgba(15,23,42,0.08); }
+    .board-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; max-width: 680px; margin: 0 auto; border-radius: 14px; overflow: hidden; border: 3px solid #1e293b; background: #fff; direction: ltr; }
+    .board-grid { display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(10, 1fr); width: 100%; height: 100%; }
+    .cell { border: 1px solid rgba(148,163,184,0.55); position: relative; padding: 3px 4px; display: flex; flex-direction: column; justify-content: space-between; user-select: none; }
+    .cell.c0 { background: #ffffff; } .cell.c1 { background: #eff6ff; } .cell.c2 { background: #fefce8; } .cell.c3 { background: #f0fdf4; }
+    .cell.start-cell { background: #dcfce7; } .cell.goal-cell { background: linear-gradient(135deg, #fef08a, #fde047); }
+    .cell-num { font-size: clamp(0.62rem, 1.15vw, 0.85rem); font-weight: 800; color: #334155; line-height: 1; z-index: 2; }
+    .cell-tag { font-size: clamp(0.5rem, 0.9vw, 0.68rem); font-weight: 800; padding: 1px 4px; border-radius: 5px; align-self: flex-start; z-index: 2; line-height: 1.15; }
+    .cell-tag.ladder { background: rgba(22,163,74,0.16); color: #15803d; }
+    .cell-tag.chute { background: rgba(220,38,38,0.15); color: #b91c1c; }
+    .cell-tag.goal { background: #ca8a04; color: #fff; }
+    .cell-tag.start { background: rgba(22,163,74,0.2); color: #166534; }
+    .overlay-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+    .tokens-layer { position: absolute; inset: auto; left: 0; right: 0; top: 40px; bottom: 0; pointer-events: none; z-index: 6; direction: ltr; }
+    .side-panel { display: grid; gap: 14px; }
+    .panel-box { background: var(--card); border: 2px solid #e2e8f0; border-radius: 20px; padding: 18px; box-shadow: 0 12px 26px rgba(15,23,42,0.06); }
+    .turn-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .turn-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #eff6ff; border: 1.5px solid #bfdbfe; font-weight: 800; font-size: 0.92rem; color: var(--primary-dark); }
+    .status-banner { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: #f8fafc; border: 1.5px solid #e2e8f0; font-size: 0.92rem; font-weight: 600; color: #1e293b; min-height: 46px; display: flex; align-items: center; }
+    .status-banner.good { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .status-banner.warn { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .die-stage { height: 156px; display: grid; place-items: center; perspective: 580px; position: relative; margin-bottom: 14px; direction: ltr; }
+    .die-shadow { position: absolute; bottom: 6px; width: 82px; height: 14px; border-radius: 50%; background: rgba(15,23,42,0.16); filter: blur(3px); }
+    .cube { width: var(--die-size); height: var(--die-size); position: relative; transform-style: preserve-3d; transform: rotateX(-16deg) rotateY(22deg); transition: transform 0.65s cubic-bezier(0.22, 1.28, 0.36, 1); cursor: pointer; }
+    .face { position: absolute; width: var(--die-size); height: var(--die-size); background: linear-gradient(145deg, #fff, #f1f5f9); border: 2px solid #cbd5e1; border-radius: 18px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 15px; place-items: center; }
+    .face-1 { transform: rotateY(0deg) translateZ(var(--die-half)); } .face-2 { transform: rotateY(90deg) translateZ(var(--die-half)); }
+    .face-3 { transform: rotateX(90deg) translateZ(var(--die-half)); } .face-4 { transform: rotateX(-90deg) translateZ(var(--die-half)); }
+    .face-5 { transform: rotateY(-90deg) translateZ(var(--die-half)); } .face-6 { transform: rotateY(180deg) translateZ(var(--die-half)); }
+    .pip { width: 17px; height: 17px; border-radius: 50%; background: #1e293b; opacity: 0; }
+    .face-6 .pip { background: #dc2626; }
+    .face-1 .p5 { opacity: 1; width: 22px; height: 22px; }
+    .face-2 .p1, .face-2 .p9 { opacity: 1; }
+    .face-3 .p1, .face-3 .p5, .face-3 .p9 { opacity: 1; }
+    .face-4 .p1, .face-4 .p3, .face-4 .p7, .face-4 .p9 { opacity: 1; }
+    .face-5 .p1, .face-5 .p3, .face-5 .p5, .face-5 .p7, .face-5 .p9 { opacity: 1; }
+    .face-6 .p1, .face-6 .p3, .face-6 .p4, .face-6 .p6, .face-6 .p7, .face-6 .p9 { opacity: 1; }
+    .roll-pop { position: absolute; right: 8%; top: 4%; font-size: 4rem; font-weight: 900; color: #f59e0b; -webkit-text-stroke: 4px #fff; paint-order: stroke fill; transform: scale(0); pointer-events: none; z-index: 5; }
+    .roll-pop.show { animation: popNum 1s ease-out forwards; }
+    @keyframes popNum { 0% { transform: scale(0); opacity: 1; } 30% { transform: scale(1.25); opacity: 1; } 85% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.8); opacity: 0; } }
+    .roll-btn { width: 100%; padding: 13px 18px; font-size: 1.05rem; border-radius: 14px; justify-content: center; }
+    .scoreboard { display: grid; gap: 8px; }
+    .score-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 12px; border: 1.5px solid #e2e8f0; background: #f8fafc; font-size: 0.92rem; }
+    .score-row.active { border-color: var(--primary); background: #eff6ff; font-weight: 700; }
+    .score-left { display: flex; align-items: center; gap: 9px; }
+    .legend { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.58); display: none; place-items: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: grid; }
+    .modal-card { width: 100%; max-width: 540px; background: var(--card); border-radius: 22px; padding: 24px; box-shadow: 0 24px 50px rgba(15,23,42,0.28); border: 2px solid #e2e8f0; }
+    .modal-tag { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #eff6ff; color: var(--primary-dark); font-size: 0.82rem; font-weight: 800; margin-bottom: 8px; }
+    .question-text { font-size: 1.15rem; font-weight: 800; margin: 6px 0 16px; line-height: 1.5; }
+    .choices { display: grid; gap: 10px; }
+    .choice-btn { text-align: right; padding: 12px 14px; border-radius: 13px; border: 2px solid var(--border); background: #f8fafc; font-size: 0.98rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .choice-btn.correct { border-color: var(--success); background: #dcfce7; color: #14532d; }
+    .choice-btn.wrong { border-color: var(--danger); background: #fee2e2; color: #7f1d1d; }
+    .feedback-box { margin-top: 14px; padding: 11px 13px; border-radius: 12px; font-size: 0.92rem; font-weight: 600; display: none; }
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; }
+    .feedback-box.bad { background: #fef2f2; border: 1.5px solid #fecaca; color: #991b1b; }
+    .hidden { display: none !important; }
+    .board-stage { position: relative; max-width: 680px; margin: 0 auto; padding-top: 40px; }
+    .cell-trophy { position: absolute; right: 4px; bottom: 2px; font-size: clamp(0.9rem, 2vw, 1.5rem); z-index: 2; }
+    .token { position: absolute; width: 6.3%; min-width: 24px; transform: translate(-50%, -100%); transition: left 0.34s cubic-bezier(0.3, 0.7, 0.3, 1), top 0.34s cubic-bezier(0.3, 0.7, 0.3, 1); pointer-events: none; }
+    .kid-svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .token-tag { position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%) scale(0.6); opacity: 0; transition: opacity 0.2s, transform 0.2s; padding: 2px 9px; border-radius: 999px; border: 2px solid #fff; color: #fff; font-weight: 800; font-size: clamp(0.55rem, 1.2vw, 0.8rem); white-space: nowrap; }
+    .token.active .token-tag { opacity: 1; transform: translateX(-50%) scale(1); }
+    .player-card { display: flex; align-items: center; gap: 12px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 10px 12px; }
+    .pc-avatar { width: 50px; flex-shrink: 0; }
+    .pc-main { flex: 1; display: grid; gap: 8px; min-width: 0; }
+    .pc-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .pc-label { font-size: 0.78rem; font-weight: 800; color: var(--muted); }
+    .gender-toggle { display: flex; gap: 6px; }
+    .gbtn { padding: 7px 16px; border-radius: 999px; border: 2px solid var(--border); background: #fff; font-weight: 800; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+    .gbtn.boy.active { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
+    .gbtn.girl.active { background: #fce7f3; border-color: #ec4899; color: #be185d; }
+    .skin-picks { display: flex; align-items: center; gap: 5px; }
+    .skin { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #94a3b8; cursor: pointer; padding: 0; }
+    .skin.active { box-shadow: 0 0 0 3px var(--primary); }
+    .setup-error { display: none; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #fef2f2; border: 1.5px solid #fecaca; color: #991b1b; font-weight: 700; font-size: 0.9rem; }
+    .setup-error.show { display: block; }
+    .mini-kid { width: 22px; flex-shrink: 0; display: inline-block; }
+    .winner-kid { width: 120px; margin: 0 auto 4px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">100</div>
+        <div>
+          <h1>السلم والثعبان — رياضيات الصف الثالث الإعدادي</h1>
+          <p id="chapterMeta">الصف الثالث الإعدادي · المنهج المصري (القسم العربي)</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <a class="btn" href="../index.html">البوابة ←</a>
+        <button class="btn" id="soundBtn" type="button">الصوت: تشغيل</button>
+        <button class="btn" id="newGameBtn" type="button">لعبة جديدة</button>
+      </div>
+    </header>
+
+    <section class="setup-panel" id="setupPanel">
+      <h2>إعداد اللاعبين</h2>
+      <p>اختر من 2 إلى 4 لاعبين أو فرق. اكتب اسم كل لاعب واختر <strong>ولد</strong> أو <strong>بنت</strong>!</p>
+      <div class="field-group">
+        <label>عدد اللاعبين / الفرق</label>
+        <div class="count-pills" id="countPills">
+          <button class="pill active" type="button" data-count="2">لاعبان</button>
+          <button class="pill" type="button" data-count="3">3 لاعبين</button>
+          <button class="pill" type="button" data-count="4">4 لاعبين</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>أسماء اللاعبين والشخصيات</label>
+        <div class="player-inputs" id="playerInputs"></div>
+      </div>
+      <div class="field-group">
+        <label class="rule-toggle">
+          <input type="checkbox" id="requireAnswerCheck" checked />
+          يشترط الإجابة الصحيحة قبل التحرك بعدد النقاط
+        </label>
+      </div>
+      <div class="setup-error" id="setupError"></div>
+      <button class="btn btn-primary" id="startGameBtn" type="button" style="width:100%; padding:13px; font-size:1.05rem; justify-content:center;">ابدأ اللعبة</button>
+    </section>
+
+    <main class="arena hidden" id="gameArena">
+      <section class="board-card">
+        <div class="board-stage">
+          <div class="board-wrap" id="boardWrap">
+            <div class="board-grid" id="boardGrid"></div>
+            <svg class="overlay-svg" id="overlaySvg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="tokens-layer" id="tokensLayer"></div>
+        </div>
+        <div class="legend">
+          <span><strong>السلالم الخضراء:</strong> اصعد للأعلى!</span>
+          <span><strong>الثعابين الحمراء:</strong> انزل للأسفل!</span>
+          <span><strong>الهدف:</strong> الوصول إلى مربع 100</span>
+        </div>
+      </section>
+      <aside class="side-panel">
+        <div class="panel-box">
+          <div class="turn-header">
+            <span class="turn-pill" id="turnPill"><span class="mini-kid" id="turnKid"></span><span id="turnName">اللاعب 1</span></span>
+            <span id="rollCountLabel" style="font-size:0.82rem; color:var(--muted); font-weight:700;">الجولة 1</span>
+          </div>
+          <div class="status-banner" id="statusBanner">اضغط رمي النرد لبدء الدور!</div>
+          <div class="die-stage" id="dieStage">
+            <div class="cube" id="cube" role="button" tabindex="0">
+              <div class="face face-1"><span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span></div>
+              <div class="face face-2"><span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span></div>
+              <div class="face face-3"><span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span></div>
+              <div class="face face-4"><span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span></div>
+              <div class="face face-5"><span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span></div>
+              <div class="face face-6"><span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span><span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span><span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span></div>
+            </div>
+            <div class="die-shadow"></div>
+            <div class="roll-pop" id="rollPop"></div>
+          </div>
+          <button class="btn btn-primary roll-btn" id="rollBtn" type="button">رمي النرد</button>
+        </div>
+        <div class="panel-box">
+          <h3 style="margin:0 0 10px; font-size:1rem;">الترتيب</h3>
+          <div class="scoreboard" id="scoreboard"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="questionModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <span class="modal-tag" id="questionMeta">ظهر الرقم 4 — أجب للتحرك!</span>
+      <div class="question-text" id="questionPrompt">سؤال</div>
+      <div class="choices" id="choicesBox"></div>
+      <div class="feedback-box" id="feedbackBox"></div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="winnerModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="text-align:center;">
+      <div class="winner-kid" id="winnerKid"></div>
+      <span class="modal-tag" style="background:#fef3c7; color:#92400e;">فوز!</span>
+      <h2 id="winnerTitle" style="margin:8px 0; font-size:1.6rem;">فاز اللاعب 1!</h2>
+      <p id="winnerSub" style="color:var(--muted); margin:0 0 18px;">وصل إلى المربع 100!</p>
+      <button class="btn btn-primary" id="playAgainBtn" type="button" style="padding:12px 22px; font-size:1rem;">العب مجدداً</button>
+    </div>
+  </div>
+
+  <script>window.EMBEDDED_CURRICULUM={"platformTitle":"منصة الرياضيات (الصف الثالث الإعدادي — مصر)","version":"2.0-prep3-egypt-arabic-edition","grades":[{"grade":"الصف الثالث الإعدادي","label":"الصف الثالث الإعدادي","courses":[{"id":"prep3-egypt-ar","title":"المنهج المصري (القسم العربي)","chapters":[{"id":"prep3ar-unit01-numbers-operations","number":1,"title":"الوحدة الأولى: الأعداد والعمليات عليها","dataFile":"data/questions/prep3-egypt-ar/unit01-numbers-operations.json","questionCount":20,"lessons":[{"code":"1-1","title":"قوى القوى","page":"—"},{"code":"1-2","title":"المعادلات الأسية","page":"—"}]},{"id":"prep3ar-unit02-algebra","number":2,"title":"الوحدة الثانية: الجبر","dataFile":"data/questions/prep3-egypt-ar/unit02-algebra.json","questionCount":20,"lessons":[{"code":"2-1","title":"الدالة التربيعية","page":"—"},{"code":"2-2","title":"مجموعة أصفار الدالة كثيرة الحدود في ح","page":"—"},{"code":"2-3","title":"الدالة الكسرية الجبرية","page":"—"},{"code":"2-4","title":"المجال المشترك وتساوي كسرين جبريين","page":"—"},{"code":"2-5","title":"العمليات على الكسور الجبرية (الجزء الأول: جمع وطرح الكسور الجبرية)","page":"—"},{"code":"2-6","title":"العمليات على الكسور الجبرية (الجزء الثاني: ضرب وقسمة الكسور الجبرية)","page":"—"}]},{"id":"prep3ar-unit03-geometry","number":3,"title":"الوحدة الثالثة: الهندسة","dataFile":"data/questions/prep3-egypt-ar/unit03-geometry.json","questionCount":20,"lessons":[{"code":"3-1","title":"تشابه المضلعات","page":"—"},{"code":"3-2","title":"تشابه المثلثات","page":"—"},{"code":"3-3","title":"التكبير والتصغير (التمدد)","page":"—"},{"code":"3-4","title":"النسب المثلثية للزاوية الحادة","page":"—"},{"code":"3-5","title":"النسب المثلثية لبعض الزوايا الخاصة","page":"—"},{"code":"3-6","title":"العلاقة بين ميلي المستقيمين المتوازيين والمتعامدين","page":"—"},{"code":"3-7","title":"معادلة الخط المستقيم","page":"—"}]},{"id":"prep3ar-unit04-statistics","number":4,"title":"الوحدة الرابعة: الإحصاء","dataFile":"data/questions/prep3-egypt-ar/unit04-statistics.json","questionCount":20,"lessons":[{"code":"4-1","title":"مقاييس التشتت (الجزء الأول: المدى والمدى الربيعي)","page":"—"},{"code":"4-2","title":"مقاييس التشتت (الجزء الثاني: الانحراف المعياري)","page":"—"}]}]}]}]};
+window.EMBEDDED_QUESTION_BANKS={"data/questions/prep3-egypt-ar/unit01-numbers-operations.json":{"chapterId":"prep3ar-unit01-numbers-operations","grade":"الصف الثالث الإعدادي","course":"المنهج المصري (القسم العربي)","title":"الوحدة الأولى: الأعداد والعمليات عليها","lessons":[{"code":"1-1","title":"قوى القوى","page":"—"},{"code":"1-2","title":"المعادلات الأسية","page":"—"}],"dataFile":"data/questions/prep3-egypt-ar/unit01-numbers-operations.json","questions":[{"id":"p3ar-u01-q01","prompt":"أوجد في أبسط صورة: (5^5)^3","choices":["15^5","5^2","5^8","5^15"],"correctIndex":3,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(5^5)^3 = 5^(5 × 3) = 5^15."],"difficulty":"سهل"},{"id":"p3ar-u01-q02","prompt":"أوجد في أبسط صورة: (7^5)^2","choices":["14^5","7^7","7^10","7^3"],"correctIndex":2,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(7^5)^2 = 7^(5 × 2) = 7^10."],"difficulty":"سهل"},{"id":"p3ar-u01-q03","prompt":"أوجد في أبسط صورة: (2^3)^3","choices":["2^0","2^9","2^6","6^3"],"correctIndex":1,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(2^3)^3 = 2^(3 × 3) = 2^9."],"difficulty":"سهل"},{"id":"p3ar-u01-q04","prompt":"أوجد في أبسط صورة: (7^3)^2","choices":["7^1","7^6","7^5","14^3"],"correctIndex":1,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(7^3)^2 = 7^(3 × 2) = 7^6."],"difficulty":"سهل"},{"id":"p3ar-u01-q05","prompt":"أوجد في أبسط صورة: (3^5)^3","choices":["9^5","3^15","3^8","3^2"],"correctIndex":1,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(3^5)^3 = 3^(5 × 3) = 3^15."],"difficulty":"سهل"},{"id":"p3ar-u01-q06","prompt":"أوجد في أبسط صورة: (5^5)^3","choices":["5^2","15^5","5^15","5^8"],"correctIndex":2,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(5^5)^3 = 5^(5 × 3) = 5^15."],"difficulty":"سهل"},{"id":"p3ar-u01-q07","prompt":"أوجد في أبسط صورة: (7^3)^4","choices":["7^1","28^3","7^12","7^7"],"correctIndex":2,"hint":"عند رفع قوة إلى قوة، نضرب الأسين معاً.","solutionSteps":["(7^3)^4 = 7^(3 × 4) = 7^12."],"difficulty":"سهل"},{"id":"p3ar-u01-q08","prompt":"حل المعادلة الأسية: 3^س = 9","choices":["5","1","2","3"],"correctIndex":2,"hint":"اكتب العدد 9 على صورة قوة للأساس 3.","solutionSteps":["3^س = 3^2، إذن س = 2."],"difficulty":"متوسط"},{"id":"p3ar-u01-q09","prompt":"حل المعادلة الأسية: 2^س = 8","choices":["5","2","3","4"],"correctIndex":2,"hint":"اكتب العدد 8 على صورة قوة للأساس 2.","solutionSteps":["2^س = 2^3، إذن س = 3."],"difficulty":"متوسط"},{"id":"p3ar-u01-q10","prompt":"حل المعادلة الأسية: 2^س = 8","choices":["4","2","5","3"],"correctIndex":3,"hint":"اكتب العدد 8 على صورة قوة للأساس 2.","solutionSteps":["2^س = 2^3، إذن س = 3."],"difficulty":"متوسط"},{"id":"p3ar-u01-q11","prompt":"حل المعادلة الأسية: 2^س = 32","choices":["5","6","4","16"],"correctIndex":0,"hint":"اكتب العدد 32 على صورة قوة للأساس 2.","solutionSteps":["2^س = 2^5، إذن س = 5."],"difficulty":"متوسط"},{"id":"p3ar-u01-q12","prompt":"حل المعادلة الأسية: 5^س = 3125","choices":["4","6","625","5"],"correctIndex":3,"hint":"اكتب العدد 3125 على صورة قوة للأساس 5.","solutionSteps":["5^س = 5^5، إذن س = 5."],"difficulty":"متوسط"},{"id":"p3ar-u01-q13","prompt":"حل المعادلة الأسية: 3^س = 81","choices":["4","27","3","5"],"correctIndex":0,"hint":"اكتب العدد 81 على صورة قوة للأساس 3.","solutionSteps":["3^س = 3^4، إذن س = 4."],"difficulty":"متوسط"},{"id":"p3ar-u01-q14","prompt":"حل المعادلة الأسية: 5^س = 3125","choices":["4","6","5","625"],"correctIndex":2,"hint":"اكتب العدد 3125 على صورة قوة للأساس 5.","solutionSteps":["5^س = 5^5، إذن س = 5."],"difficulty":"متوسط"},{"id":"p3ar-u01-q15","prompt":"إذا كان 3^(س + 2) = 81، فأوجد قيمة س:","choices":["2","4","1","3"],"correctIndex":0,"hint":"اكتب 81 كقوة للأساس 3 ثم ساوي الأسين.","solutionSteps":["3^(س+2) = 3^4 ← س + 2 = 4 ← س = 2."],"difficulty":"متقدم"},{"id":"p3ar-u01-q16","prompt":"إذا كان 3^(س + 3) = 729، فأوجد قيمة س:","choices":["6","4","3","2"],"correctIndex":2,"hint":"اكتب 729 كقوة للأساس 3 ثم ساوي الأسين.","solutionSteps":["3^(س+3) = 3^6 ← س + 3 = 6 ← س = 3."],"difficulty":"متقدم"},{"id":"p3ar-u01-q17","prompt":"إذا كان 3^(س + 2) = 243، فأوجد قيمة س:","choices":["3","5","4","2"],"correctIndex":0,"hint":"اكتب 243 كقوة للأساس 3 ثم ساوي الأسين.","solutionSteps":["3^(س+2) = 3^5 ← س + 2 = 5 ← س = 3."],"difficulty":"متقدم"},{"id":"p3ar-u01-q18","prompt":"إذا كان 3^(س + 3) = 243، فأوجد قيمة س:","choices":["2","1","5","3"],"correctIndex":0,"hint":"اكتب 243 كقوة للأساس 3 ثم ساوي الأسين.","solutionSteps":["3^(س+3) = 3^5 ← س + 3 = 5 ← س = 2."],"difficulty":"متقدم"},{"id":"p3ar-u01-q19","prompt":"إذا كان 3^(س + 3) = 729، فأوجد قيمة س:","choices":["3","6","4","2"],"correctIndex":0,"hint":"اكتب 729 كقوة للأساس 3 ثم ساوي الأسين.","solutionSteps":["3^(س+3) = 3^6 ← س + 3 = 6 ← س = 3."],"difficulty":"متقدم"},{"id":"p3ar-u01-q20","prompt":"إذا كان 3^(س + 1) = 27، فأوجد قيمة س:","choices":["1","3","5","2"],"correctIndex":3,"hint":"اكتب 27 كقوة للأساس 3 ثم ساوي الأسين.","solutionSteps":["3^(س+1) = 3^3 ← س + 1 = 3 ← س = 2."],"difficulty":"متقدم"}]},"data/questions/prep3-egypt-ar/unit02-algebra.json":{"chapterId":"prep3ar-unit02-algebra","grade":"الصف الثالث الإعدادي","course":"المنهج المصري (القسم العربي)","title":"الوحدة الثانية: الجبر","lessons":[{"code":"2-1","title":"الدالة التربيعية","page":"—"},{"code":"2-2","title":"مجموعة أصفار الدالة كثيرة الحدود في ح","page":"—"},{"code":"2-3","title":"الدالة الكسرية الجبرية","page":"—"},{"code":"2-4","title":"المجال المشترك وتساوي كسرين جبريين","page":"—"},{"code":"2-5","title":"العمليات على الكسور الجبرية (الجزء الأول: جمع وطرح الكسور الجبرية)","page":"—"},{"code":"2-6","title":"العمليات على الكسور الجبرية (الجزء الثاني: ضرب وقسمة الكسور الجبرية)","page":"—"}],"dataFile":"data/questions/prep3-egypt-ar/unit02-algebra.json","questions":[{"id":"p3ar-u02-q01","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 4 في ح:","choices":["{2، -2}","{4، -4}","{2}","{-2}"],"correctIndex":0,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 4 = 0 ← س² = 4 ← س = ±2."],"difficulty":"سهل"},{"id":"p3ar-u02-q02","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 9 في ح:","choices":["{9، -9}","{3، -3}","{-3}","{3}"],"correctIndex":1,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 9 = 0 ← س² = 9 ← س = ±3."],"difficulty":"سهل"},{"id":"p3ar-u02-q03","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 25 في ح:","choices":["{5، -5}","{5}","{-5}","{25، -25}"],"correctIndex":0,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 25 = 0 ← س² = 25 ← س = ±5."],"difficulty":"سهل"},{"id":"p3ar-u02-q04","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 16 في ح:","choices":["{16، -16}","{4، -4}","{4}","{-4}"],"correctIndex":1,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 16 = 0 ← س² = 16 ← س = ±4."],"difficulty":"سهل"},{"id":"p3ar-u02-q05","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 16 في ح:","choices":["{16، -16}","{4}","{-4}","{4، -4}"],"correctIndex":3,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 16 = 0 ← س² = 16 ← س = ±4."],"difficulty":"سهل"},{"id":"p3ar-u02-q06","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 64 في ح:","choices":["{8}","{-8}","{64، -64}","{8، -8}"],"correctIndex":3,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 64 = 0 ← س² = 64 ← س = ±8."],"difficulty":"سهل"},{"id":"p3ar-u02-q07","prompt":"أوجد مجموعة أصفار الدالة د(س) = س² - 16 في ح:","choices":["{4، -4}","{-4}","{16، -16}","{4}"],"correctIndex":0,"hint":"ضع د(س) = 0 ثم حل المعادلة لإيجاد قيم س.","solutionSteps":["س² - 16 = 0 ← س² = 16 ← س = ±4."],"difficulty":"سهل"},{"id":"p3ar-u02-q08","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 3) / (س - 1)؟","choices":["ح - {1}","ح","ح - {-3}","ح - {3، 1}"],"correctIndex":0,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 1 = 0 ← س = 1، إذن المجال = ح - {1}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q09","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 2) / (س - 6)؟","choices":["ح - {6}","ح - {2، 6}","ح","ح - {-2}"],"correctIndex":0,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 6 = 0 ← س = 6، إذن المجال = ح - {6}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q10","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 6) / (س - 2)؟","choices":["ح - {-6}","ح - {2}","ح - {6، 2}","ح"],"correctIndex":1,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 2 = 0 ← س = 2، إذن المجال = ح - {2}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q11","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 5) / (س - 2)؟","choices":["ح - {-5}","ح - {2}","ح - {5، 2}","ح"],"correctIndex":1,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 2 = 0 ← س = 2، إذن المجال = ح - {2}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q12","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 3) / (س - 2)؟","choices":["ح - {3، 2}","ح","ح - {-3}","ح - {2}"],"correctIndex":3,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 2 = 0 ← س = 2، إذن المجال = ح - {2}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q13","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 6) / (س - 5)؟","choices":["ح","ح - {5}","ح - {6، 5}","ح - {-6}"],"correctIndex":1,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 5 = 0 ← س = 5، إذن المجال = ح - {5}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q14","prompt":"ما هو مجال الدالة الكسرية ن(س) = (س + 3) / (س - 2)؟","choices":["ح - {-3}","ح - {2}","ح","ح - {3، 2}"],"correctIndex":1,"hint":"المجال هو ح ما عدا مجموعة أصفار المقام.","solutionSteps":["س - 2 = 0 ← س = 2، إذن المجال = ح - {2}."],"difficulty":"متوسط"},{"id":"p3ar-u02-q15","prompt":"أوجد ناتج الجمع في أبسط صورة: 4/(س+1) + 4/(س+1)","choices":["16/(س+1)","8/(2س+2)","8/(س+1)","8/(س+1)²"],"correctIndex":2,"hint":"المقامات متشابهة، اجمع البسطين واترك المقام كما هو.","solutionSteps":["(4 + 4) / (س + 1) = 8/(س+1)."],"difficulty":"متقدم"},{"id":"p3ar-u02-q16","prompt":"أوجد ناتج الجمع في أبسط صورة: 3/(س+1) + 4/(س+1)","choices":["12/(س+1)","7/(2س+2)","7/(س+1)²","7/(س+1)"],"correctIndex":3,"hint":"المقامات متشابهة، اجمع البسطين واترك المقام كما هو.","solutionSteps":["(3 + 4) / (س + 1) = 7/(س+1)."],"difficulty":"متقدم"},{"id":"p3ar-u02-q17","prompt":"أوجد ناتج الجمع في أبسط صورة: 3/(س+1) + 4/(س+1)","choices":["7/(س+1)²","7/(2س+2)","12/(س+1)","7/(س+1)"],"correctIndex":3,"hint":"المقامات متشابهة، اجمع البسطين واترك المقام كما هو.","solutionSteps":["(3 + 4) / (س + 1) = 7/(س+1)."],"difficulty":"متقدم"},{"id":"p3ar-u02-q18","prompt":"أوجد ناتج الجمع في أبسط صورة: 3/(س+1) + 3/(س+1)","choices":["9/(س+1)","6/(س+1)²","6/(س+1)","6/(2س+2)"],"correctIndex":2,"hint":"المقامات متشابهة، اجمع البسطين واترك المقام كما هو.","solutionSteps":["(3 + 3) / (س + 1) = 6/(س+1)."],"difficulty":"متقدم"},{"id":"p3ar-u02-q19","prompt":"أوجد ناتج الجمع في أبسط صورة: 2/(س+1) + 3/(س+1)","choices":["5/(س+1)²","5/(2س+2)","5/(س+1)","6/(س+1)"],"correctIndex":2,"hint":"المقامات متشابهة، اجمع البسطين واترك المقام كما هو.","solutionSteps":["(2 + 3) / (س + 1) = 5/(س+1)."],"difficulty":"متقدم"},{"id":"p3ar-u02-q20","prompt":"أوجد ناتج الجمع في أبسط صورة: 4/(س+1) + 1/(س+1)","choices":["5/(2س+2)","5/(س+1)","5/(س+1)²","4/(س+1)"],"correctIndex":1,"hint":"المقامات متشابهة، اجمع البسطين واترك المقام كما هو.","solutionSteps":["(4 + 1) / (س + 1) = 5/(س+1)."],"difficulty":"متقدم"}]},"data/questions/prep3-egypt-ar/unit03-geometry.json":{"chapterId":"prep3ar-unit03-geometry","grade":"الصف الثالث الإعدادي","course":"المنهج المصري (القسم العربي)","title":"الوحدة الثالثة: الهندسة","lessons":[{"code":"3-1","title":"تشابه المضلعات","page":"—"},{"code":"3-2","title":"تشابه المثلثات","page":"—"},{"code":"3-3","title":"التكبير والتصغير (التمدد)","page":"—"},{"code":"3-4","title":"النسب المثلثية للزاوية الحادة","page":"—"},{"code":"3-5","title":"النسب المثلثية لبعض الزوايا الخاصة","page":"—"},{"code":"3-6","title":"العلاقة بين ميلي المستقيمين المتوازيين والمتعامدين","page":"—"},{"code":"3-7","title":"معادلة الخط المستقيم","page":"—"}],"dataFile":"data/questions/prep3-egypt-ar/unit03-geometry.json","questions":[{"id":"p3ar-u03-q01","prompt":"أوجد القيمة الدقيقة للمقدار: جتا 60°","choices":["√3","1","√3/2","1/2"],"correctIndex":3,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["جتا 60° = 1/2."],"difficulty":"سهل"},{"id":"p3ar-u03-q02","prompt":"أوجد القيمة الدقيقة للمقدار: ظا 45°","choices":["1","1/2","√3","√2/2"],"correctIndex":0,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["ظا 45° = 1."],"difficulty":"سهل"},{"id":"p3ar-u03-q03","prompt":"أوجد القيمة الدقيقة للمقدار: جا 30°","choices":["√2/2","1","√3/2","1/2"],"correctIndex":3,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["جا 30° = 1/2."],"difficulty":"سهل"},{"id":"p3ar-u03-q04","prompt":"أوجد القيمة الدقيقة للمقدار: ظا 45°","choices":["1","√2/2","√3","1/2"],"correctIndex":0,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["ظا 45° = 1."],"difficulty":"سهل"},{"id":"p3ar-u03-q05","prompt":"أوجد القيمة الدقيقة للمقدار: جتا 60°","choices":["1/2","1","√3","√3/2"],"correctIndex":0,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["جتا 60° = 1/2."],"difficulty":"سهل"},{"id":"p3ar-u03-q06","prompt":"أوجد القيمة الدقيقة للمقدار: جتا 60°","choices":["√3","√3/2","1","1/2"],"correctIndex":3,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["جتا 60° = 1/2."],"difficulty":"سهل"},{"id":"p3ar-u03-q07","prompt":"أوجد القيمة الدقيقة للمقدار: ظا 45°","choices":["√2/2","√3","1","1/2"],"correctIndex":2,"hint":"تذكر النسب المثلثية للزوايا الخاصة (30°، 45°، 60°).","solutionSteps":["ظا 45° = 1."],"difficulty":"سهل"},{"id":"p3ar-u03-q08","prompt":"مستقيم ميله -2، ما ميل المستقيم العمودي عليه؟","choices":["-2","1/2","2","1/-2"],"correctIndex":1,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (-2) = 1/2."],"difficulty":"متوسط"},{"id":"p3ar-u03-q09","prompt":"مستقيم ميله 4، ما ميل المستقيم العمودي عليه؟","choices":["4","-1/4","1/4","-4"],"correctIndex":1,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (4) = -1/4."],"difficulty":"متوسط"},{"id":"p3ar-u03-q10","prompt":"مستقيم ميله 2، ما ميل المستقيم العمودي عليه؟","choices":["1/2","-1/2","-2","2"],"correctIndex":1,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (2) = -1/2."],"difficulty":"متوسط"},{"id":"p3ar-u03-q11","prompt":"مستقيم ميله 2، ما ميل المستقيم العمودي عليه؟","choices":["-1/2","-2","2","1/2"],"correctIndex":0,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (2) = -1/2."],"difficulty":"متوسط"},{"id":"p3ar-u03-q12","prompt":"مستقيم ميله -3، ما ميل المستقيم العمودي عليه؟","choices":["-3","1/-3","3","1/3"],"correctIndex":3,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (-3) = 1/3."],"difficulty":"متوسط"},{"id":"p3ar-u03-q13","prompt":"مستقيم ميله 2، ما ميل المستقيم العمودي عليه؟","choices":["-1/2","2","1/2","-2"],"correctIndex":0,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (2) = -1/2."],"difficulty":"متوسط"},{"id":"p3ar-u03-q14","prompt":"مستقيم ميله -3، ما ميل المستقيم العمودي عليه؟","choices":["-3","1/3","3","1/-3"],"correctIndex":1,"hint":"للمستقيمين المتعامدين: م₁ × م₂ = -1.","solutionSteps":["م₂ = -1 ÷ (-3) = 1/3."],"difficulty":"متوسط"},{"id":"p3ar-u03-q15","prompt":"ما معادلة الخط المستقيم الذي ميله 6 والجزء المقطوع من محور الصادات -5؟","choices":["س = 6ص - 5","ص = -5س + 6","ص = 6س - 5","ص = -6س - 5"],"correctIndex":2,"hint":"استخدم الصيغة ص = م س + جـ.","solutionSteps":["بالتعويض عن م = 6 وجـ = -5: ص = 6س - 5."],"difficulty":"متقدم"},{"id":"p3ar-u03-q16","prompt":"ما معادلة الخط المستقيم الذي ميله 2 والجزء المقطوع من محور الصادات -1؟","choices":["ص = -2س - 1","ص = -1س + 2","س = 2ص - 1","ص = 2س - 1"],"correctIndex":3,"hint":"استخدم الصيغة ص = م س + جـ.","solutionSteps":["بالتعويض عن م = 2 وجـ = -1: ص = 2س - 1."],"difficulty":"متقدم"},{"id":"p3ar-u03-q17","prompt":"ما معادلة الخط المستقيم الذي ميله 3 والجزء المقطوع من محور الصادات -5؟","choices":["ص = -5س + 3","ص = 3س - 5","ص = -3س - 5","س = 3ص - 5"],"correctIndex":1,"hint":"استخدم الصيغة ص = م س + جـ.","solutionSteps":["بالتعويض عن م = 3 وجـ = -5: ص = 3س - 5."],"difficulty":"متقدم"},{"id":"p3ar-u03-q18","prompt":"ما معادلة الخط المستقيم الذي ميله 6 والجزء المقطوع من محور الصادات 7؟","choices":["ص = 7س + 6","س = 6ص + 7","ص = -6س + 7","ص = 6س + 7"],"correctIndex":3,"hint":"استخدم الصيغة ص = م س + جـ.","solutionSteps":["بالتعويض عن م = 6 وجـ = 7: ص = 6س + 7."],"difficulty":"متقدم"},{"id":"p3ar-u03-q19","prompt":"ما معادلة الخط المستقيم الذي ميله 3 والجزء المقطوع من محور الصادات 5؟","choices":["ص = -3س + 5","س = 3ص + 5","ص = 5س + 3","ص = 3س + 5"],"correctIndex":3,"hint":"استخدم الصيغة ص = م س + جـ.","solutionSteps":["بالتعويض عن م = 3 وجـ = 5: ص = 3س + 5."],"difficulty":"متقدم"},{"id":"p3ar-u03-q20","prompt":"ما معادلة الخط المستقيم الذي ميله 5 والجزء المقطوع من محور الصادات 2؟","choices":["س = 5ص + 2","ص = 2س + 5","ص = 5س + 2","ص = -5س + 2"],"correctIndex":2,"hint":"استخدم الصيغة ص = م س + جـ.","solutionSteps":["بالتعويض عن م = 5 وجـ = 2: ص = 5س + 2."],"difficulty":"متقدم"}]},"data/questions/prep3-egypt-ar/unit04-statistics.json":{"chapterId":"prep3ar-unit04-statistics","grade":"الصف الثالث الإعدادي","course":"المنهج المصري (القسم العربي)","title":"الوحدة الرابعة: الإحصاء","lessons":[{"code":"4-1","title":"مقاييس التشتت (الجزء الأول: المدى والمدى الربيعي)","page":"—"},{"code":"4-2","title":"مقاييس التشتت (الجزء الثاني: الانحراف المعياري)","page":"—"}],"dataFile":"data/questions/prep3-egypt-ar/unit04-statistics.json","questions":[{"id":"p3ar-u04-q01","prompt":"أوجد المدى لمجموعة القيم: 5 ، 5 ، 9 ، 10 ، 21","choices":["5","9","21","16"],"correctIndex":3,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 21 - 5 = 16."],"difficulty":"سهل"},{"id":"p3ar-u04-q02","prompt":"أوجد المدى لمجموعة القيم: 5 ، 7 ، 16 ، 22 ، 23","choices":["23","16","5","18"],"correctIndex":3,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 23 - 5 = 18."],"difficulty":"سهل"},{"id":"p3ar-u04-q03","prompt":"أوجد المدى لمجموعة القيم: 7 ، 7 ، 11 ، 11 ، 19","choices":["11","12","7","19"],"correctIndex":1,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 19 - 7 = 12."],"difficulty":"سهل"},{"id":"p3ar-u04-q04","prompt":"أوجد المدى لمجموعة القيم: 6 ، 11 ، 13 ، 17 ، 21","choices":["13","21","15","6"],"correctIndex":2,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 21 - 6 = 15."],"difficulty":"سهل"},{"id":"p3ar-u04-q05","prompt":"أوجد المدى لمجموعة القيم: 8 ، 8 ، 8 ، 18 ، 24","choices":["16","5","8","24"],"correctIndex":0,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 24 - 8 = 16."],"difficulty":"سهل"},{"id":"p3ar-u04-q06","prompt":"أوجد المدى لمجموعة القيم: 8 ، 13 ، 20 ، 22 ، 22","choices":["8","20","14","22"],"correctIndex":2,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 22 - 8 = 14."],"difficulty":"سهل"},{"id":"p3ar-u04-q07","prompt":"أوجد المدى لمجموعة القيم: 8 ، 8 ، 10 ، 11 ، 19","choices":["19","8","11","10"],"correctIndex":2,"hint":"المدى = أكبر قيمة - أصغر قيمة.","solutionSteps":["المدى = 19 - 8 = 11."],"difficulty":"سهل"},{"id":"p3ar-u04-q08","prompt":"إذا كان الربيع الأدنى Q₁ = 17 والربيع الأعلى Q₃ = 22، فأوجد المدى الربيعي:","choices":["17","5","22","39"],"correctIndex":1,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 22 - 17 = 5."],"difficulty":"متوسط"},{"id":"p3ar-u04-q09","prompt":"إذا كان الربيع الأدنى Q₁ = 8 والربيع الأعلى Q₃ = 13، فأوجد المدى الربيعي:","choices":["5","8","21","13"],"correctIndex":0,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 13 - 8 = 5."],"difficulty":"متوسط"},{"id":"p3ar-u04-q10","prompt":"إذا كان الربيع الأدنى Q₁ = 15 والربيع الأعلى Q₃ = 27، فأوجد المدى الربيعي:","choices":["15","27","42","12"],"correctIndex":3,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 27 - 15 = 12."],"difficulty":"متوسط"},{"id":"p3ar-u04-q11","prompt":"إذا كان الربيع الأدنى Q₁ = 8 والربيع الأعلى Q₃ = 15، فأوجد المدى الربيعي:","choices":["7","15","23","8"],"correctIndex":0,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 15 - 8 = 7."],"difficulty":"متوسط"},{"id":"p3ar-u04-q12","prompt":"إذا كان الربيع الأدنى Q₁ = 15 والربيع الأعلى Q₃ = 20، فأوجد المدى الربيعي:","choices":["20","15","35","5"],"correctIndex":3,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 20 - 15 = 5."],"difficulty":"متوسط"},{"id":"p3ar-u04-q13","prompt":"إذا كان الربيع الأدنى Q₁ = 9 والربيع الأعلى Q₃ = 18، فأوجد المدى الربيعي:","choices":["18","5","9","27"],"correctIndex":2,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 18 - 9 = 9."],"difficulty":"متوسط"},{"id":"p3ar-u04-q14","prompt":"إذا كان الربيع الأدنى Q₁ = 11 والربيع الأعلى Q₃ = 21، فأوجد المدى الربيعي:","choices":["11","21","32","10"],"correctIndex":3,"hint":"المدى الربيعي = Q₃ - Q₁.","solutionSteps":["المدى الربيعي = 21 - 11 = 10."],"difficulty":"متوسط"},{"id":"p3ar-u04-q15","prompt":"احسب الانحراف المعياري σ لمجموعة القيم: 3 ، 5 ، 7","choices":["1.63","2.63","5.0","2.67"],"correctIndex":0,"hint":"الانحراف المعياري σ = √(مجموع (س - س̄)² / ن).","solutionSteps":["الوسط الحسابي = 5.0، التباين = 2.67، إذن σ = √2.67 ≈ 1.63."],"difficulty":"متقدم"},{"id":"p3ar-u04-q16","prompt":"احسب الانحراف المعياري σ لمجموعة القيم: 2 ، 4 ، 6","choices":["4.0","2.63","1.63","2.67"],"correctIndex":2,"hint":"الانحراف المعياري σ = √(مجموع (س - س̄)² / ن).","solutionSteps":["الوسط الحسابي = 4.0، التباين = 2.67، إذن σ = √2.67 ≈ 1.63."],"difficulty":"متقدم"},{"id":"p3ar-u04-q17","prompt":"احسب الانحراف المعياري σ لمجموعة القيم: 3 ، 5 ، 7","choices":["2.63","5.0","2.67","1.63"],"correctIndex":3,"hint":"الانحراف المعياري σ = √(مجموع (س - س̄)² / ن).","solutionSteps":["الوسط الحسابي = 5.0، التباين = 2.67، إذن σ = √2.67 ≈ 1.63."],"difficulty":"متقدم"},{"id":"p3ar-u04-q18","prompt":"احسب الانحراف المعياري σ لمجموعة القيم: 2 ، 4 ، 6","choices":["1.63","2.63","4.0","2.67"],"correctIndex":0,"hint":"الانحراف المعياري σ = √(مجموع (س - س̄)² / ن).","solutionSteps":["الوسط الحسابي = 4.0، التباين = 2.67، إذن σ = √2.67 ≈ 1.63."],"difficulty":"متقدم"},{"id":"p3ar-u04-q19","prompt":"احسب الانحراف المعياري σ لمجموعة القيم: 3 ، 5 ، 7","choices":["2.67","5.0","2.63","1.63"],"correctIndex":3,"hint":"الانحراف المعياري σ = √(مجموع (س - س̄)² / ن).","solutionSteps":["الوسط الحسابي = 5.0، التباين = 2.67، إذن σ = √2.67 ≈ 1.63."],"difficulty":"متقدم"},{"id":"p3ar-u04-q20","prompt":"احسب الانحراف المعياري σ لمجموعة القيم: 2 ، 4 ، 6","choices":["4.0","2.63","2.67","1.63"],"correctIndex":3,"hint":"الانحراف المعياري σ = √(مجموع (س - س̄)² / ن).","solutionSteps":["الوسط الحسابي = 4.0، التباين = 2.67، إذن σ = √2.67 ≈ 1.63."],"difficulty":"متقدم"}]}};
+window.MATH_PLATFORM_DATA={curriculum:window.EMBEDDED_CURRICULUM,questions:window.EMBEDDED_QUESTION_BANKS};
+</script>
+  <script src="../assets/js/game-adapter.js"></script>
+  <script>
+    (function () {
+      const PLAYER_COLORS = ["#2563eb", "#dc2626", "#16a34a", "#9333ea"];
+      const LADDERS = { 4: 25, 13: 46, 22: 58, 33: 68, 42: 79, 54: 88, 62: 96 };
+      const CHUTES  = { 27: 7, 39: 18, 49: 11, 65: 35, 76: 44, 89: 53, 98: 64 };
+      const FACE_ROTATIONS = { 1: { x: 0, y: 0 }, 2: { x: 0, y: -90 }, 3: { x: -90, y: 0 }, 4: { x: 90, y: 0 }, 5: { x: 0, y: 90 }, 6: { x: 0, y: 180 } };
+      let playerCount = 2, players = [], currentTurn = 0, turnNumber = 1, requireAnswer = true, isBusy = false, muted = false, spins = { x: 0, y: 0 };
+      let questions = [{ q: "أوجد في أبسط صورة: (2³)²", choices: ["2⁶", "2⁵", "2⁹", "4⁵"], answer: 0, tip: "نضرب الأسين: 3 × 2 = 6." }], questionPool = [], audioCtx = null;
+      const SKINS = ["#ffdbb4", "#f1c27d", "#e0ac69", "#c68642", "#8d5524"], HAIRS = ["#2b1b12", "#7a4a21", "#1c1c1c", "#b5651d"];
+      let setupData = [0, 1, 2, 3].map((i) => ({ name: `اللاعب ${i + 1}`, gender: null, skin: 1 }));
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const setupPanel = document.getElementById("setupPanel"), gameArena = document.getElementById("gameArena"), countPills = document.getElementById("countPills");
+      const playerInputs = document.getElementById("playerInputs"), requireAnswerCheck = document.getElementById("requireAnswerCheck"), startGameBtn = document.getElementById("startGameBtn");
+      const newGameBtn = document.getElementById("newGameBtn"), soundBtn = document.getElementById("soundBtn"), boardGrid = document.getElementById("boardGrid");
+      const overlaySvg = document.getElementById("overlaySvg"), tokensLayer = document.getElementById("tokensLayer"), scoreboard = document.getElementById("scoreboard");
+      const turnName = document.getElementById("turnName"), rollCountLabel = document.getElementById("rollCountLabel"), statusBanner = document.getElementById("statusBanner");
+      const rollPop = document.getElementById("rollPop"), turnKid = document.getElementById("turnKid"), winnerKid = document.getElementById("winnerKid");
+      const setupError = document.getElementById("setupError"), cube = document.getElementById("cube"), rollBtn = document.getElementById("rollBtn");
+      const questionModal = document.getElementById("questionModal"), questionMeta = document.getElementById("questionMeta"), questionPrompt = document.getElementById("questionPrompt");
+      const choicesBox = document.getElementById("choicesBox"), feedbackBox = document.getElementById("feedbackBox"), winnerModal = document.getElementById("winnerModal");
+      const winnerTitle = document.getElementById("winnerTitle"), winnerSub = document.getElementById("winnerSub"), playAgainBtn = document.getElementById("playAgainBtn");
+
+      function playTone(freq, duration = 0.08, type = "sine", vol = 0.08) {
+        if (muted) return;
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), t = audioCtx.currentTime;
+        osc.type = type; osc.frequency.setValueAtTime(freq, t); gain.gain.setValueAtTime(vol, t); gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(t); osc.stop(t + duration + 0.01);
+      }
+      function kidSVG(o) {
+        const unknown = !o.gender, girl = o.gender === "girl", skin = unknown ? "#cbd5e1" : o.skin, col = unknown ? "#94a3b8" : o.color, hair = o.hair || "#2b1b12";
+        const body = girl ? `<path d="M20 40 Q30 36 40 40 L47 65 Q30 70 13 65 Z" fill="${col}"/>` : `<rect x="19" y="38" width="22" height="21" rx="7" fill="${col}"/><rect x="21" y="55" width="18" height="11" rx="3.5" fill="#334155"/>`;
+        return `<svg class="kid-svg" viewBox="0 0 60 84"><ellipse cx="30" cy="80.5" rx="16" ry="3.2" fill="rgba(15,23,42,.22)"/>${body}<circle cx="30" cy="23" r="14.5" fill="${skin}"/>${unknown ? '<text x="30" y="29" text-anchor="middle" font-size="16" font-weight="900" fill="#475569">؟</text>' : `<path d="M15.2 22.5 C13.5 7.5 24 4.5 30 5 C36.5 4.5 46.5 7.5 44.8 22.5 C41.5 15.5 36 14 30 14.6 C24 14 18.5 15.5 15.2 22.5 Z" fill="${hair}"/><circle cx="24.6" cy="24.5" r="2.3" fill="#1e293b"/><circle cx="35.4" cy="24.5" r="2.3" fill="#1e293b"/>`}</svg>`;
+      }
+      function renderPlayerInputs() {
+        playerInputs.innerHTML = "";
+        for (let i = 0; i < playerCount; i++) {
+          const row = document.createElement("div"); row.className = "player-card"; row.dataset.idx = i;
+          row.innerHTML = `<div class="pc-avatar"></div><div class="pc-main"><div class="player-input-row"><span class="color-dot" style="background:${PLAYER_COLORS[i]}"></span><input type="text" maxlength="18" /></div><div class="pc-choices"><span class="pc-label">الشخصية:</span><div class="gender-toggle"><button type="button" class="gbtn boy" data-g="boy">ولد</button><button type="button" class="gbtn girl" data-g="girl">بنت</button></div><div class="skin-picks">${SKINS.map((c, k) => `<button type="button" class="skin" data-s="${k}" style="background:${c}"></button>`).join("")}</div></div></div>`;
+          row.querySelector("input").value = setupData[i].name;
+          playerInputs.appendChild(row); refreshSetupRow(i);
+        }
+      }
+      function refreshSetupRow(i) {
+        const row = playerInputs.children[i]; if (!row) return;
+        const d = setupData[i];
+        row.querySelectorAll(".gbtn").forEach((b) => b.classList.toggle("active", b.dataset.g === d.gender));
+        row.querySelectorAll(".skin").forEach((b) => b.classList.toggle("active", Number(b.dataset.s) === d.skin));
+        row.querySelector(".pc-avatar").innerHTML = kidSVG({ gender: d.gender, color: PLAYER_COLORS[i], skin: SKINS[d.skin], hair: HAIRS[i] });
+      }
+      playerInputs.addEventListener("input", (e) => { const card = e.target.closest(".player-card"); if (card && e.target.tagName === "INPUT") setupData[Number(card.dataset.idx)].name = e.target.value; });
+      playerInputs.addEventListener("click", (e) => {
+        const card = e.target.closest(".player-card"); if (!card) return;
+        const i = Number(card.dataset.idx), g = e.target.closest(".gbtn"), sk = e.target.closest(".skin");
+        if (g) setupData[i].gender = g.dataset.g; else if (sk) setupData[i].skin = Number(sk.dataset.s); else return;
+        refreshSetupRow(i); setupError.classList.remove("show");
+      });
+      countPills.addEventListener("click", (e) => {
+        const btn = e.target.closest(".pill"); if (!btn) return;
+        playerCount = Number(btn.dataset.count);
+        countPills.querySelectorAll(".pill").forEach((p) => p.classList.toggle("active", p === btn));
+        renderPlayerInputs();
+      });
+      function getSquareCenter(sq) {
+        const idx = sq - 1, r = Math.floor(idx / 10), c = idx % 10;
+        return { x: ((r % 2 === 0 ? c : 9 - c) + 0.5) * 100, y: ((9 - r) + 0.5) * 100 };
+      }
+      function buildBoard() {
+        boardGrid.innerHTML = "";
+        for (let rt = 0; rt < 10; rt++) {
+          const rb = 9 - rt;
+          for (let col = 0; col < 10; col++) {
+            const ac = rb % 2 === 0 ? col : 9 - col, sq = rb * 10 + ac + 1;
+            const cell = document.createElement("div"); cell.className = `cell c${(rt + col) % 4}`;
+            if (sq === 1) cell.classList.add("start-cell"); if (sq === 100) cell.classList.add("goal-cell");
+            let tag = sq === 100 ? '<span class="cell-tag goal">النهاية</span><span class="cell-trophy">&#127942;</span>' : sq === 1 ? '<span class="cell-tag start">البداية</span>' : LADDERS[sq] ? `<span class="cell-tag ladder">↑ ${LADDERS[sq]}</span>` : CHUTES[sq] ? `<span class="cell-tag chute">↓ ${CHUTES[sq]}</span>` : "";
+            cell.innerHTML = `<span class="cell-num">${sq}</span>${tag}`; boardGrid.appendChild(cell);
+          }
+        }
+        let s = "";
+        Object.entries(LADDERS).forEach(([f, t]) => {
+          const a = getSquareCenter(+f), b = getSquareCenter(t), dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), nx = (-dy / len) * 14, ny = (dx / len) * 14;
+          s += `<line x1="${a.x+nx}" y1="${a.y+ny}" x2="${b.x+nx}" y2="${b.y+ny}" stroke="#15803d" stroke-width="6" stroke-linecap="round"/><line x1="${a.x-nx}" y1="${a.y-ny}" x2="${b.x-nx}" y2="${b.y-ny}" stroke="#15803d" stroke-width="6" stroke-linecap="round"/>`;
+          for (let i = 1; i < Math.max(3, Math.floor(len / 55)); i++) { const k = i / Math.max(3, Math.floor(len / 55)); s += `<line x1="${a.x+dx*k+nx}" y1="${a.y+dy*k+ny}" x2="${a.x+dx*k-nx}" y2="${a.y+dy*k-ny}" stroke="#22c55e" stroke-width="4.5" stroke-linecap="round"/>`; }
+        });
+        Object.entries(CHUTES).forEach(([f, t]) => {
+          const a = getSquareCenter(+f), b = getSquareCenter(t), mx = (a.x + b.x) / 2 + (a.y - b.y) * 0.16, my = (a.y + b.y) / 2 + (b.x - a.x) * 0.16;
+          s += `<path d="M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" fill="none" stroke="#dc2626" stroke-width="11" stroke-linecap="round" opacity="0.72"/><path d="M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" fill="none" stroke="#fca5a5" stroke-width="4" stroke-dasharray="12 10" stroke-linecap="round"/>`;
+        });
+        overlaySvg.innerHTML = s;
+      }
+      function renderTokens() {
+        tokensLayer.innerHTML = players.map((p, i) => `<div class="token" id="token-${i}"><div class="token-tag" style="background:${p.color}">${esc(p.name)}</div>${kidSVG(p)}</div>`).join("");
+        positionTokens();
+      }
+      function positionTokens() {
+        const layouts = { 2: [[-2.8, 4.3], [2.8, 4.3]], 3: [[-3.2, 3.3], [3.2, 3.3], [0, 4.9]], 4: [[-3.8, 3.0], [3.8, 3.0], [-2.0, 5.0], [2.0, 5.0]] };
+        players.forEach((p, i) => {
+          const el = document.getElementById(`token-${i}`); if (!el) return;
+          const c = getSquareCenter(p.pos), [ox, oy] = (layouts[players.length] || layouts[4])[i];
+          el.style.left = `${c.x / 10 + ox}%`; el.style.top = `${c.y / 10 + oy}%`;
+        });
+      }
+      function updateSidebar() {
+        const a = players[currentTurn]; turnKid.innerHTML = kidSVG(a); turnName.textContent = `دور ${a.name}`; rollCountLabel.textContent = `الجولة ${turnNumber}`;
+        scoreboard.innerHTML = players.map((p, i) => `<div class="score-row ${i===currentTurn?'active':''}"><span class="score-left"><span class="mini-kid">${kidSVG(p)}</span><span>${esc(p.name)}</span></span><span>مربع <strong>${p.pos}</strong></span></div>`).join("");
+        players.forEach((_, i) => { const t = document.getElementById(`token-${i}`); if (t) t.classList.toggle("active", i === currentTurn); });
+        positionTokens();
+      }
+      function setStatus(t, tone = "") { statusBanner.className = "status-banner" + (tone ? " " + tone : ""); statusBanner.textContent = t; }
+      function nextQ() { if (!questionPool.length) questionPool = [...questions].sort(() => Math.random() - 0.5); return questionPool.pop(); }
+      function askQuestion(rv, cb) {
+        const item = nextQ();
+        questionMeta.textContent = `${players[currentTurn].name} ظهر له ${rv} — أجب للتحرك!`;
+        questionPrompt.innerHTML = item.q;
+        choicesBox.innerHTML = ""; feedbackBox.className = "feedback-box";
+        const letters = ["أ", "ب", "ج", "د"];
+        item.choices.forEach((ch, idx) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "choice-btn"; b.innerHTML = `<strong>${letters[idx]}.</strong> ${ch}`;
+          b.onclick = () => {
+            choicesBox.querySelectorAll("button").forEach(x => x.disabled = true);
+            const ok = idx === item.answer; b.classList.add(ok ? "correct" : "wrong");
+            if (!ok && choicesBox.children[item.answer]) choicesBox.children[item.answer].classList.add("correct");
+            feedbackBox.className = "feedback-box show " + (ok ? "ok" : "bad");
+            feedbackBox.innerHTML = ok ? `إجابة صحيحة! جاري التحرك ${rv} خطوات...` : `إجابة غير صحيحة. ${item.tip}`;
+            playTone(ok ? 587 : 220, 0.14);
+            setTimeout(() => { questionModal.classList.remove("open"); cb(ok); }, 1200);
+          };
+          choicesBox.appendChild(b);
+        });
+        questionModal.classList.add("open");
+      }
+      async function moveSteps(idx, steps) {
+        const p = players[idx];
+        for (let s = 0; s < steps; s++) if (p.pos < 100) { p.pos++; positionTokens(); updateSidebar(); playTone(320 + s * 40, 0.08); await sleep(360); }
+        if (LADDERS[p.pos]) { setStatus(`سلم! يصعد ${p.name} إلى مربع ${LADDERS[p.pos]}!`, "good"); p.pos = LADDERS[p.pos]; positionTokens(); updateSidebar(); await sleep(700); }
+        else if (CHUTES[p.pos]) { setStatus(`ثعبان! ينزل ${p.name} إلى مربع ${CHUTES[p.pos]}!`, "warn"); p.pos = CHUTES[p.pos]; positionTokens(); updateSidebar(); await sleep(700); }
+        if (p.pos >= 100) { p.pos = 100; positionTokens(); updateSidebar(); winnerKid.innerHTML = kidSVG(p); winnerTitle.textContent = `فاز ${p.name}!`; winnerModal.classList.add("open"); isBusy = false; rollBtn.disabled = false; return; }
+        currentTurn = (currentTurn + 1) % players.length; if (currentTurn === 0) turnNumber++;
+        updateSidebar(); setStatus(`دور ${players[currentTurn].name} لرمي النرد!`); isBusy = false; rollBtn.disabled = false;
+      }
+      function handleRoll() {
+        if (isBusy) return; isBusy = true; rollBtn.disabled = true;
+        const r = Math.floor(Math.random() * 6) + 1;
+        spins.x += 3; spins.y += 3; const rot = FACE_ROTATIONS[r];
+        cube.style.transform = `rotateX(${rot.x + spins.x * 360}deg) rotateY(${rot.y + spins.y * 360}deg)`;
+        setTimeout(() => {
+          rollPop.textContent = r; rollPop.classList.remove("show"); void rollPop.offsetWidth; rollPop.classList.add("show");
+          if (requireAnswer) askQuestion(r, ok => ok ? moveSteps(currentTurn, r) : (currentTurn = (currentTurn + 1) % players.length, currentTurn === 0 && turnNumber++, updateSidebar(), setStatus(`إجابة خاطئة! انتقل الدور إلى ${players[currentTurn].name}.`, "warn"), isBusy = false, rollBtn.disabled = false));
+          else moveSteps(currentTurn, r);
+        }, 650);
+      }
+      startGameBtn.onclick = () => {
+        for (let i = 0; i < playerCount; i++) if (!setupData[i].gender) { setupError.textContent = "من فضلك اختر (ولد أو بنت) لكل لاعب."; setupError.classList.add("show"); return; }
+        players = setupData.slice(0, playerCount).map((d, i) => ({ name: d.name.trim() || `اللاعب ${i+1}`, color: PLAYER_COLORS[i], pos: 1, gender: d.gender, skin: SKINS[d.skin], hair: HAIRS[i] }));
+        requireAnswer = requireAnswerCheck.checked; currentTurn = 0; turnNumber = 1; questionPool = [];
+        setupPanel.classList.add("hidden"); gameArena.classList.remove("hidden"); buildBoard(); renderTokens(); updateSidebar();
+      };
+      newGameBtn.onclick = () => { winnerModal.classList.remove("open"); gameArena.classList.add("hidden"); setupPanel.classList.remove("hidden"); };
+      playAgainBtn.onclick = () => { winnerModal.classList.remove("open"); players.forEach(p => p.pos = 1); currentTurn = 0; turnNumber = 1; updateSidebar(); };
+      soundBtn.onclick = () => { muted = !muted; soundBtn.textContent = muted ? "الصوت: مكتوم" : "الصوت: تشغيل"; };
+      rollBtn.onclick = handleRoll; cube.onclick = handleRoll;
+
+      renderPlayerInputs();
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const cur = window.EMBEDDED_CURRICULUM, banks = window.EMBEDDED_QUESTION_BANKS;
+        const gObj = cur.grades[0], cObj = gObj.courses[0];
+        const chObj = cObj.chapters.find(ch => ch.id === params.get("chapter")) || cObj.chapters[0];
+        const bank = banks[chObj.dataFile];
+        if (bank && bank.questions.length) {
+          questions = bank.questions.map(item => ({ q: item.prompt, choices: item.choices, answer: item.correctIndex, tip: (item.solutionSteps && item.solutionSteps[0]) || item.hint || "" }));
+          document.getElementById("chapterMeta").textContent = `${gObj.label} · ${cObj.title} · ${chObj.title} (${questions.length} سؤالاً)`;
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>

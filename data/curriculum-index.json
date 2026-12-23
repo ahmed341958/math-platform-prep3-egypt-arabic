@@ -1,0 +1,139 @@
+{
+  "platformTitle": "منصة الرياضيات (الصف الثالث الإعدادي — مصر)",
+  "version": "2.0-prep3-egypt-arabic-edition",
+  "grades": [
+    {
+      "grade": "الصف الثالث الإعدادي",
+      "label": "الصف الثالث الإعدادي",
+      "courses": [
+        {
+          "id": "prep3-egypt-ar",
+          "title": "المنهج المصري (القسم العربي)",
+          "chapters": [
+            {
+              "id": "prep3ar-unit01-numbers-operations",
+              "number": 1,
+              "title": "الوحدة الأولى: الأعداد والعمليات عليها",
+              "dataFile": "data/questions/prep3-egypt-ar/unit01-numbers-operations.json",
+              "questionCount": 20,
+              "lessons": [
+                {
+                  "code": "1-1",
+                  "title": "قوى القوى",
+                  "page": "—"
+                },
+                {
+                  "code": "1-2",
+                  "title": "المعادلات الأسية",
+                  "page": "—"
+                }
+              ]
+            },
+            {
+              "id": "prep3ar-unit02-algebra",
+              "number": 2,
+              "title": "الوحدة الثانية: الجبر",
+              "dataFile": "data/questions/prep3-egypt-ar/unit02-algebra.json",
+              "questionCount": 20,
+              "lessons": [
+                {
+                  "code": "2-1",
+                  "title": "الدالة التربيعية",
+                  "page": "—"
+                },
+                {
+                  "code": "2-2",
+                  "title": "مجموعة أصفار الدالة كثيرة الحدود في ح",
+                  "page": "—"
+                },
+                {
+                  "code": "2-3",
+                  "title": "الدالة الكسرية الجبرية",
+                  "page": "—"
+                },
+                {
+                  "code": "2-4",
+                  "title": "المجال المشترك وتساوي كسرين جبريين",
+                  "page": "—"
+                },
+                {
+                  "code": "2-5",
+                  "title": "العمليات على الكسور الجبرية (الجزء الأول: جمع وطرح الكسور الجبرية)",
+                  "page": "—"
+                },
+                {
+                  "code": "2-6",
+                  "title": "العمليات على الكسور الجبرية (الجزء الثاني: ضرب وقسمة الكسور الجبرية)",
+                  "page": "—"
+                }
+              ]
+            },
+            {
+              "id": "prep3ar-unit03-geometry",
+              "number": 3,
+              "title": "الوحدة الثالثة: الهندسة",
+              "dataFile": "data/questions/prep3-egypt-ar/unit03-geometry.json",
+              "questionCount": 20,
+              "lessons": [
+                {
+                  "code": "3-1",
+                  "title": "تشابه المضلعات",
+                  "page": "—"
+                },
+                {
+                  "code": "3-2",
+                  "title": "تشابه المثلثات",
+                  "page": "—"
+                },
+                {
+                  "code": "3-3",
+                  "title": "التكبير والتصغير (التمدد)",
+                  "page": "—"
+                },
+                {
+                  "code": "3-4",
+                  "title": "النسب المثلثية للزاوية الحادة",
+                  "page": "—"
+                },
+                {
+                  "code": "3-5",
+                  "title": "النسب المثلثية لبعض الزوايا الخاصة",
+                  "page": "—"
+                },
+                {
+                  "code": "3-6",
+                  "title": "العلاقة بين ميلي المستقيمين المتوازيين والمتعامدين",
+                  "page": "—"
+                },
+                {
+                  "code": "3-7",
+                  "title": "معادلة الخط المستقيم",
+                  "page": "—"
+                }
+              ]
+            },
+            {
+              "id": "prep3ar-unit04-statistics",
+              "number": 4,
+              "title": "الوحدة الرابعة: الإحصاء",
+              "dataFile": "data/questions/prep3-egypt-ar/unit04-statistics.json",
+              "questionCount": 20,
+              "lessons": [
+                {
+                  "code": "4-1",
+                  "title": "مقاييس التشتت (الجزء الأول: المدى والمدى الربيعي)",
+                  "page": "—"
+                },
+                {
+                  "code": "4-2",
+                  "title": "مقاييس التشتت (الجزء الثاني: الانحراف المعياري)",
+                  "page": "—"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
